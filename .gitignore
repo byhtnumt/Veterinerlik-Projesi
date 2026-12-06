@@ -484,6 +484,5 @@ $RECYCLE.BIN/
 # Vim temporary swap files
 *.swp
 
-# Taslak araç önbelleği ve ekran görüntüleri depoya girmez
-taslak/.taste-skill/
-taslak/shots/
+# Tasarım taslakları (statik HTML denemeleri) sadece yerelde kalır, depoya girmez
+taslak/
