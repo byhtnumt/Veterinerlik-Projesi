@@ -1,0 +1,8 @@
+{
+  "name": "Venpati",
+  "searched": true,
+  "queries": [
+    { "query": "\"Lorvet\" veteriner", "result": "rejected: too close to Lovet (US vet hospitals) and Jorvet (vet equipment brand)" },
+    { "query": "\"Venpati\" veteriner klinik", "result": "no business of that name in the first 10 results; kept" }
+  ]
+}
