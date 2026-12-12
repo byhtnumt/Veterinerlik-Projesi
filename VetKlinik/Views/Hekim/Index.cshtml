@@ -1,0 +1,108 @@
+@model HekimPaneliViewModel
+@{
+    ViewData["Title"] = "Hekim paneli";
+    ViewData["IslemController"] = "Hekim";
+    ViewData["DonusGun"] = Model.Gun.ToString("yyyy-MM-dd");
+    var bugun = Bicim.Bugun;
+}
+<div class="panel-baslik">
+    <h1>Merhaba, @Model.Hekim.Ad</h1>
+    <a class="btn btn-beyaz" asp-controller="Hasta" asp-action="Index">Hastalarım</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        @* Onay bekleyenler *@
+        <section class="panel-kart mb-4" aria-labelledby="bekleyen-h">
+            <h2 class="h4" id="bekleyen-h" style="color:var(--vp-turkuaz-koyu)">Onay bekleyen <span class="sayi-rozet">@Model.Bekleyenler.Count</span></h2>
+            @if (Model.Bekleyenler.Count == 0)
+            {
+                <p class="text-secondary mb-0">Onay bekleyen randevu yok.</p>
+            }
+            @foreach (var r in Model.Bekleyenler)
+            {
+                <div class="ajanda-satir">
+                    <div>
+                        <b>@r.BaslangicZamani.ToString("d MMMM ddd, HH:mm", Bicim.Turkce)</b>
+                        <div class="small">@r.EvcilHayvan!.Ad (@Bicim.Ad(r.EvcilHayvan.Tur)) · @r.Hizmet!.Ad · @r.SureDakika dk</div>
+                        <div class="small text-secondary">@r.EvcilHayvan.Sahip?.TamAd</div>
+                    </div>
+                    <partial name="_RandevuIslemleri" model="r" view-data="ViewData" />
+                </div>
+            }
+        </section>
+
+        @* Saati geçmiş, notu girilmemiş onaylı randevular *@
+        @if (Model.NotBekleyenler.Count > 0)
+        {
+            <section class="panel-kart" aria-labelledby="not-h">
+                <h2 class="h4" id="not-h" style="color:var(--vp-turuncu-koyu)">Notu girilecek muayeneler</h2>
+                @foreach (var r in Model.NotBekleyenler)
+                {
+                    <div class="ajanda-satir">
+                        <div>
+                            <b>@r.BaslangicZamani.ToString("d MMMM, HH:mm", Bicim.Turkce)</b>
+                            <div class="small">@r.EvcilHayvan!.Ad · @r.Hizmet!.Ad</div>
+                        </div>
+                        <a class="btn btn-turuncu btn-kucuk" asp-action="Tamamla" asp-route-id="@r.Id">Muayeneyi tamamla</a>
+                    </div>
+                }
+            </section>
+        }
+    </div>
+
+    <div class="col-lg-7">
+        @* Günlük ajanda: ileri-geri gün değiştirme GET bağlantılarıyla (/Hekim?gun=2026-12-07) *@
+        <section class="panel-kart" aria-labelledby="ajanda-h">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <a class="btn btn-beyaz ajanda-ok" asp-action="Index" asp-route-gun="@Model.Gun.AddDays(-1).ToString("yyyy-MM-dd")" aria-label="Önceki gün">‹</a>
+                <div class="text-center">
+                    <h2 class="h4 m-0" id="ajanda-h" style="color:var(--vp-turkuaz-koyu)">@Bicim.Tarih(Model.Gun)</h2>
+                    <div class="small text-secondary">
+                        @Bicim.GunAdi(Model.Gun.DayOfWeek) ·
+                        @(Model.GununCalismasi is CalismaSaati c ? $"{Bicim.Saat(c.Baslangic)}–{Bicim.Saat(c.Bitis)} çalışıyorsunuz" : "çalışma gününüz değil")
+                    </div>
+                </div>
+                <a class="btn btn-beyaz ajanda-ok" asp-action="Index" asp-route-gun="@Model.Gun.AddDays(1).ToString("yyyy-MM-dd")" aria-label="Sonraki gün">›</a>
+            </div>
+            @if (Model.Gun != bugun)
+            {
+                <p class="text-center"><a class="small fw-bold" asp-action="Index">Bugüne dön</a></p>
+            }
+            @if (Model.Ajanda.Count == 0)
+            {
+                <p class="text-secondary text-center mb-0 py-4">Bu gün için randevu yok.</p>
+            }
+            @foreach (var r in Model.Ajanda)
+            {
+                <div class="ajanda-satir @(r.Durum == RandevuDurumu.Reddedildi ? "soluk" : "")">
+                    <div class="ajanda-saat">@Bicim.Saat(TimeOnly.FromDateTime(r.BaslangicZamani))<span>@Bicim.Saat(TimeOnly.FromDateTime(r.BitisZamani))</span></div>
+                    <div class="flex-grow-1">
+                        <div class="d-flex justify-content-between gap-2">
+                            <b><a asp-controller="Hasta" asp-action="Detay" asp-route-id="@r.EvcilHayvanId">@r.EvcilHayvan!.Ad</a> · @r.Hizmet!.Ad</b>
+                            <partial name="_RandevuDurumu" model="r.Durum" />
+                        </div>
+                        <div class="small text-secondary">@Bicim.Ad(r.EvcilHayvan!.Tur) · @r.EvcilHayvan!.Sahip?.TamAd · @r.EvcilHayvan!.Sahip?.PhoneNumber</div>
+                        @if (r.MuayeneNotu is not null)
+                        {
+                            <div class="muayene-notu"><b>Not:</b> @r.MuayeneNotu</div>
+                        }
+                        @if (r.RetNedeni is not null)
+                        {
+                            <div class="small text-secondary mt-1">Ret nedeni: @r.RetNedeni</div>
+                        }
+                        <div class="mt-2 d-flex flex-wrap gap-2 align-items-center">
+                            <partial name="_RandevuIslemleri" model="r" view-data="ViewData" />
+                            @if (RandevuServisi.Tamamlanabilir(r))
+                            {
+                                <a class="btn btn-turuncu btn-kucuk" asp-action="Tamamla" asp-route-id="@r.Id">Muayeneyi tamamla</a>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </section>
+    </div>
+</div>
+
+<partial name="_RetModal" />

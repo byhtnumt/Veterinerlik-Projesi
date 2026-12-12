@@ -1,0 +1,226 @@
+@model List<Hizmet>
+@{
+    ViewData["Title"] = "Ana sayfa";
+    var bugun = Bicim.Bugun.ToString("yyyy-MM-dd");
+    var sonGun = Bicim.Bugun.AddDays(RandevuServisi.EnFazlaGunSonra).ToString("yyyy-MM-dd");
+    ViewData["HeroUstunde"] = true;
+}
+  <!-- HERO SLIDER -->
+  <section class="hero" aria-label="Tanıtım">
+    <div id="heroSlider" class="carousel slide carousel-fade" data-bs-ride="carousel" data-bs-interval="6000">
+      <div class="carousel-indicators">
+        <button type="button" data-bs-target="#heroSlider" data-bs-slide-to="0" class="active" aria-current="true" aria-label="1. görsel"></button>
+        <button type="button" data-bs-target="#heroSlider" data-bs-slide-to="1" aria-label="2. görsel"></button>
+      </div>
+      <div class="carousel-inner">
+        <div class="carousel-item active">
+          <img src="~/img/kulak-muayenesi.jpg" alt="Muayene masasında kulağına bakılan beyaz, kıvırcık tüylü köpek" style="object-position: 50% 30%">
+        </div>
+        <div class="carousel-item">
+          <img src="~/img/koruyucu-yaka.jpg" alt="Ameliyat sonrası koruyucu yaka takmış köpeğin yanında klinik çalışanı" style="object-position: 50% 40%">
+        </div>
+      </div>
+      <div class="hero-yazi">
+        <h1 class="ust">“VENPATİ<wbr><span>VETERİNER</span>”</h1>
+        <p class="alt">Hekiminizi seçin, <b>boş saati görün,</b> randevunuzu hekim onaylasın.</p>
+        <a class="btn btn-beyaz btn-lg" href="#randevu">Randevu al</a>
+      </div>
+      <button class="carousel-control-prev" type="button" data-bs-target="#heroSlider" data-bs-slide="prev"><span class="carousel-control-prev-icon" aria-hidden="true"></span><span class="visually-hidden">Önceki</span></button>
+      <button class="carousel-control-next" type="button" data-bs-target="#heroSlider" data-bs-slide="next"><span class="carousel-control-next-icon" aria-hidden="true"></span><span class="visually-hidden">Sonraki</span></button>
+    </div>
+  </section>
+
+  <!-- HIZLI RANDEVU -->
+  <div class="container">
+    @* GET formu: seçimler adres çubuğuyla randevu sayfasına taşınır (/Randevu/Al?hizmetId=1&gun=...).
+       Giriş yapılmamışsa önce giriş sayfası açılır, sonra kaldığı yere döner. *@
+    <form class="hizli-randevu row g-3 align-items-end" method="get" asp-controller="Randevu" asp-action="Al" aria-label="Hızlı randevu">
+      <div class="col-md-4"><label class="form-label" for="h-hizmet">Hizmet</label>
+        <select class="form-select" id="h-hizmet" name="hizmetId">
+          @foreach (var h in Model) { <option value="@h.Id">@h.Ad</option> }
+        </select></div>
+      <div class="col-md-4"><label class="form-label" for="h-gun">Gün</label><input class="form-control" id="h-gun" name="gun" type="date" value="@bugun" min="@bugun" max="@sonGun"></div>
+      <div class="col-md-4 d-grid"><button class="btn btn-turuncu" type="submit">Uygun saatleri gör</button></div>
+    </form>
+  </div>
+
+  <!-- NEDEN VENPATİ -->
+  <section class="bolum neden pati-desen" aria-labelledby="neden-h">
+    <div class="container">
+      <div class="row align-items-center g-5">
+        <div class="col-lg-6">
+          <h2 id="neden-h">Neden <span class="vurgu">VENPATİ</span> veteriner&nbsp;<span class="soru">?</span></h2>
+          <p class="mt-3">Randevu, muayene notu ve aşı karnesi tek yerde. Hekimin müsait olmadığı ya da başka bir randevuyla çakışan saat seçilemez; hizmetin süresi hesaba katılır.</p>
+          <p>Her randevu “Bekliyor” olarak açılır, ilgili hekim onaylar ya da reddeder. Tamamlanan her muayeneye hekim notunu ekler.</p>
+          <div class="d-flex flex-wrap gap-4 mt-4">
+            <div class="olgu"><span class="sayi">5</span>hizmet</div>
+            <div class="olgu"><span class="sayi">4</span>uzmanlık alanı</div>
+            <div class="olgu"><span class="sayi">3</span>adımda randevu</div>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="altigen-cerceve">
+            <img src="~/img/islem-odasi.jpg" alt="Lambası ve mavi masasıyla kliniğin işlem odası">
+            <svg class="pati-isaret" width="54" height="54" style="top:-10px; right:6%; transform:rotate(18deg)" aria-hidden="true"><use href="#pati"/></svg>
+            <svg class="pati-isaret" width="36" height="36" style="bottom:4%; left:-2%; transform:rotate(-24deg); color:var(--vp-turkuaz)" aria-hidden="true"><use href="#pati"/></svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HİZMETLER -->
+  <section class="bolum" id="hizmetler" aria-labelledby="hizmetler-h">
+    <div class="container">
+      <div class="bolum-baslik">
+        <h2 id="hizmetler-h">Hizmetlerimiz</h2>
+        <div class="cizgi"><svg width="26" height="26" aria-hidden="true"><use href="#pati"/></svg></div>
+        <p>Her hizmetin süresi ve ücreti ayrı tanımlıdır; randevu alırken görürsünüz.</p>
+      </div>
+      <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-5 g-4">
+        <div class="col"><div class="hizmet-kart">
+          <div class="hizmet-ikon"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3v5a4 4 0 0 0 8 0V3"/><path d="M9 12v3a5 5 0 0 0 10 0v-2"/><circle cx="19" cy="11" r="2"/></svg></div>
+          <h3>Muayene</h3><p>Genel kontrol, kilo ölçümü ve hekim notu</p></div></div>
+        <div class="col"><div class="hizmet-kart">
+          <div class="hizmet-ikon"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 2 4 4M15 5l4 4M17 7 8 16l-3-3 9-9M5 13l-3 3M8 16l-2 2M2 22l3-3"/></svg></div>
+          <h3>Aşı</h3><p>Karneye işlenir, sonraki doz tarihiyle</p></div></div>
+        <div class="col"><div class="hizmet-kart">
+          <div class="hizmet-ikon"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="9"/></svg></div>
+          <h3>Kısırlaştırma</h3><p>Cerrahi uzmanlığı olan hekimle</p></div></div>
+        <div class="col"><div class="hizmet-kart">
+          <div class="hizmet-ikon"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3c-2.5 0-4 2-4 4.5 0 3 1.5 4 2 7s1 6.5 2.5 6.5S9 18 10 15.5c.5-1.2 1.5-1.2 2-1.2s1.5 0 2 1.2C15 18 15 21 16.5 21s2-3.5 2.5-6.5 2-4 2-7C21 5 19.5 3 17 3c-2 0-3 1-5 1S9 3 7 3Z"/></svg></div>
+          <h3>Diş temizliği</h3><p>Diş taşı temizliği ve ağız kontrolü</p></div></div>
+        <div class="col"><div class="hizmet-kart">
+          <div class="hizmet-ikon"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.1 8.1 20 20M8.1 15.9 20 4"/></svg></div>
+          <h3>Tıraş ve bakım</h3><p>Tüy kesimi, tırnak ve kulak bakımı</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RANDEVU SÜRECİ -->
+  <section class="pb-5 mb-5" id="surec" aria-labelledby="surec-h">
+    <div class="container">
+      <div class="surec-blok">
+        <div class="surec-sol">
+          <h2 id="surec-h">Randevu almak<br>3 adım sürer</h2>
+          <ol>
+            <li><div><h3>Hayvanınızı kaydedin</h3><p>Türü, ırkı, doğum tarihi ve kilosu bir kez girilir. Fotoğraf da ekleyebilirsiniz.</p></div></li>
+            <li><div><h3>Hizmet, hekim ve saat seçin</h3><p>Yalnızca o hizmeti veren hekimlerin boş saatleri listelenir.</p></div></li>
+            <li><div><h3>Hekim onayını bekleyin</h3><p>Randevu “Bekliyor” olarak açılır; hekim onaylar ya da reddeder.</p></div></li>
+          </ol>
+        </div>
+        <div class="surec-sag">
+          <img src="~/img/terazi.jpg" alt="Kliniğin yer terazisinde yatan kahverengi Fransız buldoğu" style="object-position: 50% 60%">
+          <div class="surec-not">
+            <svg width="30" height="30" style="color:var(--vp-turuncu); flex:none" aria-hidden="true"><use href="#pati"/></svg>
+            <div class="flex-grow-1"><strong>Pamuk · Karma aşı</strong><div class="text-secondary small">Hekim onayı bekleniyor</div></div>
+            <span class="durum-rozet">Bekliyor</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HEKİMLER -->
+  <section class="bolum pati-desen" id="hekimler" aria-labelledby="hekimler-h">
+    <div class="container">
+      <div class="bolum-baslik">
+        <h2 id="hekimler-h">Hekimlerimiz</h2>
+        <div class="cizgi"><svg width="26" height="26" aria-hidden="true"><use href="#pati"/></svg></div>
+        <p>Her hekimin uzmanlık alanı ve verebildiği hizmetler tanımlıdır. Randevu ekranında yalnızca seçtiğiniz hizmeti veren hekimler görünür.</p>
+      </div>
+      <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4 justify-content-center">
+        <div class="col"><div class="hekim-kart"><img src="~/img/yavru-kedi.jpg" alt="Muayene masasındaki tekir yavru kedi"><h3>Küçük hayvan</h3><div class="uzmanlik">UZMANLIK ALANI</div><p>Kedi ve köpek muayenesi, aşı takibi</p></div></div>
+        <div class="col"><div class="hekim-kart"><img src="~/img/tasima-cantasi.jpg" alt="Taşıma çantasından bakan üç yavru köpek" style="object-position: 50% 40%"><h3>Egzotik hayvan</h3><div class="uzmanlik">UZMANLIK ALANI</div><p>Tavşan, kuş ve sürüngenler</p></div></div>
+        <div class="col"><div class="hekim-kart"><img src="~/img/kedi-odul.jpg" alt="Tüpten ödül maması verilen beyaz ve krem renkli kedi"><h3>Dermatoloji</h3><div class="uzmanlik">UZMANLIK ALANI</div><p>Deri, tüy ve kulak sorunları</p></div></div>
+        <div class="col"><div class="hekim-kart"><img src="~/img/koruyucu-yaka-kucuk.jpg" alt="Koruyucu yaka takmış köpek" style="object-position: 30% 40%"><h3>Cerrahi</h3><div class="uzmanlik">UZMANLIK ALANI</div><p>Kısırlaştırma ve ameliyatlar</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- AŞI KARNESİ + ASİSTAN -->
+  <section class="bolum" id="asi" aria-labelledby="asi-h">
+    <div class="container">
+      <div class="bolum-baslik">
+        <h2 id="asi-h">Aşı karnesi cebinizde</h2>
+        <div class="cizgi"><svg width="26" height="26" aria-hidden="true"><use href="#pati"/></svg></div>
+        <p>Geçmiş ve yaklaşan aşılar hesabınızda. Yapay zekâ asistanınıza sorduğunuzda cevap doğrudan bu kayıttan gelir.</p>
+      </div>
+      <div class="row g-4 align-items-stretch">
+        <div class="col-lg-6">
+          <div class="asi-kart h-100">
+            <div class="d-flex align-items-center gap-3 mb-2">
+              <img src="~/img/kulak-muayenesi-kucuk.jpg" alt="" width="56" height="56" class="rounded-circle" style="object-fit:cover">
+              <div><div class="baslik fs-4 lh-1">Pamuk</div><div class="text-secondary small">Köpek · Maltipoo · 6,2 kg</div></div>
+            </div>
+            <div class="asi-satir"><div><div class="ad">Kuduz</div><div class="tarih">Yapıldı: 3 Eylül</div></div><span class="etiket etiket-yapildi">Yapıldı</span></div>
+            <div class="asi-satir"><div><div class="ad">Karma aşı, 1. doz</div><div class="tarih">Yapıldı: 15 Aralık</div></div><span class="etiket etiket-yapildi">Yapıldı</span></div>
+            <div class="asi-satir"><div><div class="ad">Karma aşı, 2. doz</div><div class="tarih">Sonraki doz: 14 Ocak</div></div><span class="etiket etiket-yaklasan">Yaklaşıyor</span></div>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="asi-kart h-100 d-flex flex-column">
+            <div class="d-flex align-items-center gap-2 mb-3"><span class="hizmet-ikon m-0" style="width:40px;height:40px;border-radius:14px;transform:none"><svg width="22" height="22" aria-hidden="true"><use href="#pati"/></svg></span><strong>Asistan</strong><span class="text-success small ms-1">● bağlı</span></div>
+            <div class="sohbet flex-grow-1">
+              <div class="balon balon-ben">Pamuk'un bir sonraki aşısı ne zaman?</div>
+              <div class="balon balon-asistan">Karma aşının 2. dozu <b>14 Ocak</b>. O gün için boş saat bakayım mı?<span class="kaynak">Kaynak: Pamuk, aşı karnesi</span></div>
+              <div class="balon balon-ben">Evet, öğleden sonra olsun.</div>
+              <div class="balon balon-asistan">14 Ocak 14:30 için “Bekliyor” durumunda randevu oluşturdum.<span class="kaynak">Kaynak: randevu_olustur</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SSS -->
+  <section class="bolum pati-desen sss" id="sss" aria-labelledby="sss-h">
+    <div class="container" style="max-width: 860px">
+      <div class="bolum-baslik">
+        <h2 id="sss-h">Sık sorulan sorular</h2>
+        <div class="cizgi"><svg width="26" height="26" aria-hidden="true"><use href="#pati"/></svg></div>
+      </div>
+      <div class="accordion" id="sssListe">
+        <div class="accordion-item"><h3 class="accordion-header"><button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#s1" aria-expanded="true" aria-controls="s1">Randevum ne zaman kesinleşir?</button></h3>
+          <div id="s1" class="accordion-collapse collapse show" data-bs-parent="#sssListe"><div class="accordion-body">Hekim ya da klinik yöneticisi onayladığında. O zamana kadar randevunuz “Bekliyor” görünür.</div></div></div>
+        <div class="accordion-item"><h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#s2" aria-expanded="false" aria-controls="s2">Birden fazla hayvan kaydedebilir miyim?</button></h3>
+          <div id="s2" class="accordion-collapse collapse" data-bs-parent="#sssListe"><div class="accordion-body">Evet. Her hayvanın kendi aşı karnesi ve muayene geçmişi olur.</div></div></div>
+        <div class="accordion-item"><h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#s3" aria-expanded="false" aria-controls="s3">Seçtiğim saat neden görünmüyor?</button></h3>
+          <div id="s3" class="accordion-collapse collapse" data-bs-parent="#sssListe"><div class="accordion-body">Hekim o saatte müsait değil ya da hizmetin süresi başka bir randevuyla çakışıyor.</div></div></div>
+        <div class="accordion-item"><h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#s4" aria-expanded="false" aria-controls="s4">Başkası hayvanımın kaydını görebilir mi?</button></h3>
+          <div id="s4" class="accordion-collapse collapse" data-bs-parent="#sssListe"><div class="accordion-body">Hayır. Her üye yalnızca kendi hayvanlarını ve randevularını görür.</div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RANDEVU FORMU -->
+  <section class="bolum" id="randevu" aria-labelledby="randevu-h">
+    <div class="container" style="max-width: 980px">
+      <div class="bolum-baslik">
+        <h2 id="randevu-h">Randevu alın</h2>
+        <div class="cizgi"><svg width="26" height="26" aria-hidden="true"><use href="#pati"/></svg></div>
+        <p>Randevunuz “Bekliyor” olarak açılır; hekim onaylayınca “Randevularım” sayfanızda görünür.</p>
+      </div>
+      <form class="randevu-kart" method="get" asp-controller="Randevu" asp-action="Al">
+        <div class="row g-4 align-items-end">
+          <div class="col-md-5">
+            <label class="form-label" for="f-hizmet">Hizmet</label>
+            <select class="form-select" id="f-hizmet" name="hizmetId">
+              @foreach (var h in Model) { <option value="@h.Id">@h.Ad · @h.SureDakika dk · @Bicim.TL(h.Ucret)</option> }
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label" for="f-gun">Gün</label>
+            <input class="form-control" id="f-gun" name="gun" type="date" value="@bugun" min="@bugun" max="@sonGun">
+          </div>
+          <div class="col-md-3 d-grid">
+            <button class="btn btn-turuncu btn-lg" type="submit">Randevu al</button>
+          </div>
+        </div>
+        <p class="text-secondary small mt-3 mb-0">
+          Sonraki adımda hayvanınızı ve hekiminizi seçip boş saatlerden birini işaretlersiniz.
+          Hesabınız yok mu? <a asp-controller="Hesap" asp-action="Kayit">Üye olun</a>, hayvanınızı ekleyin.
+        </p>
+      </form>
+    </div>
+  </section>

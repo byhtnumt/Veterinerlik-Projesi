@@ -1,0 +1,24 @@
+@model Randevu
+@* Onayla / Reddet düğmeleri; hekim panelinde ve admin listesinde ortak.
+   Hekim: ViewData["DonusGun"] (ajandada hangi gündeydi). Admin: ViewData["DonusUrl"] (filtreli liste adresi). *@
+@{
+    var area = ViewData["IslemArea"] as string ?? "";
+    var controller = ViewData["IslemController"] as string ?? "Hekim";
+    var gun = ViewData["DonusGun"] as string;
+    var donus = ViewData["DonusUrl"] as string;
+    var gelecek = Model.BaslangicZamani > RandevuServisi.Simdi;
+}
+<div class="d-flex flex-wrap gap-2 justify-content-end">
+    @if (Model.Durum == RandevuDurumu.Bekliyor && gelecek)
+    {
+        <form method="post" asp-area="@area" asp-controller="@controller" asp-action="Onayla" asp-route-id="@Model.Id" asp-route-gun="@gun" asp-route-donus="@donus">
+            <button type="submit" class="btn btn-turkuaz btn-kucuk">Onayla</button>
+        </form>
+    }
+    @if (Model.Durum is RandevuDurumu.Bekliyor or RandevuDurumu.Onaylandi && gelecek)
+    {
+        <button type="button" class="btn btn-outline-danger btn-kucuk" data-bs-toggle="modal" data-bs-target="#retModal"
+                data-url="@Url.Action("Reddet", controller, new { area, id = Model.Id, gun, donus })"
+                data-ad="@Model.EvcilHayvan!.Ad · @Model.BaslangicZamani.ToString("d MMMM HH:mm", Bicim.Turkce)">Reddet</button>
+    }
+</div>

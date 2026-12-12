@@ -1,0 +1,42 @@
+@model List<EvcilHayvan>
+@{
+    var admin = User.IsInRole(Roller.Admin);
+    ViewData["Title"] = admin ? "Hastalar" : "Hastalarım";
+    var bugun = Bicim.Bugun;
+}
+<div class="panel-baslik">
+    <h1>@ViewData["Title"]</h1>
+    @* GET formu: arama adres çubuğunda görünür (?ara=pamuk), sayfa yenilenince kaybolmaz. *@
+    <form method="get" asp-action="Index" class="d-flex gap-2" role="search">
+        <input class="form-control" type="search" name="ara" value="@ViewData["Ara"]" placeholder="Hayvan veya sahip adı" aria-label="Ara" />
+        <button class="btn btn-turkuaz" type="submit">Ara</button>
+    </form>
+</div>
+<div class="panel-kart">
+    @if (Model.Count == 0)
+    {
+        <p class="mb-0">
+            @(ViewData["Ara"] is string ? "Aramaya uyan hasta yok." : admin ? "Henüz kayıtlı hayvan yok." : "Henüz size randevu almış bir hasta yok.")
+        </p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table vp-tablo">
+                <thead><tr><th>Hasta</th><th>Tür</th><th>Yaş</th><th>Sahibi</th><th><span class="visually-hidden">İşlemler</span></th></tr></thead>
+                <tbody>
+                    @foreach (var h in Model)
+                    {
+                        <tr>
+                            <td><b>@h.Ad</b></td>
+                            <td>@Bicim.Ad(h.Tur)@(h.Irk is null ? "" : " · " + h.Irk)</td>
+                            <td class="text-nowrap">@Bicim.Yas(h.DogumTarihi, bugun)</td>
+                            <td>@h.Sahip?.TamAd</td>
+                            <td class="islemler"><a class="btn btn-turkuaz btn-kucuk" asp-action="Detay" asp-route-id="@h.Id">Karne</a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

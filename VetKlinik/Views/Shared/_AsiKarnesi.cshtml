@@ -1,0 +1,51 @@
+@model AsiKarnesiViewModel
+@{
+    var bugun = Bicim.Bugun;
+    // En yeni aşı üstte.
+    var asilar = Model.Hayvan.AsiKayitlari.OrderByDescending(a => a.YapildigiTarih).ToList();
+}
+<div class="asi-kart">
+    <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
+        <h2 class="h3 m-0" style="color:var(--vp-turkuaz-koyu)">Aşı karnesi</h2>
+        @if (Model.Duzenlenebilir)
+        {
+            <a class="btn btn-turuncu btn-kucuk" asp-controller="Hasta" asp-action="AsiEkle" asp-route-hayvanId="@Model.Hayvan.Id">Aşı ekle</a>
+        }
+    </div>
+    @if (asilar.Count == 0)
+    {
+        <p class="text-secondary mb-0 mt-2">Henüz aşı kaydı yok.@(Model.Duzenlenebilir ? "" : " Aşılar, aşıyı yapan hekim tarafından karneye işlenir.")</p>
+    }
+    @foreach (var a in asilar)
+    {
+        var durum = a.DozDurumu(bugun);
+        var (etiket, sinif) = durum switch
+        {
+            AsiDozDurumu.Gecikti => ("Gecikti", "etiket-gecikti"),
+            AsiDozDurumu.Yaklasiyor => ("Yaklaşıyor", "etiket-yaklasan"),
+            AsiDozDurumu.Planlandi => ("Planlandı", "etiket-yapildi"),
+            _ => ("Tek doz", "etiket-tek")
+        };
+        <div class="asi-satir">
+            <div>
+                <div class="ad">@a.AsiAdi</div>
+                <div class="tarih">
+                    Yapıldı: @Bicim.Tarih(a.YapildigiTarih)
+                    @if (a.SonrakiDozTarihi is DateOnly sonraki)
+                    {
+                        <span> · Sonraki doz: <b>@Bicim.Tarih(sonraki)</b></span>
+                    }
+                </div>
+                @if (Model.Duzenlenebilir)
+                {
+                    <div class="mt-1">
+                        <a class="small fw-bold me-2" asp-controller="Hasta" asp-action="AsiDuzenle" asp-route-id="@a.Id">Düzenle</a>
+                        <button type="button" class="btn btn-link p-0 small fw-bold text-danger" data-bs-toggle="modal" data-bs-target="#silModal"
+                                data-url="@Url.Action("AsiSil", "Hasta", new { id = a.Id })" data-ad="@a.AsiAdi (@Bicim.Tarih(a.YapildigiTarih))">Sil</button>
+                    </div>
+                }
+            </div>
+            <span class="etiket @sinif">@etiket</span>
+        </div>
+    }
+</div>

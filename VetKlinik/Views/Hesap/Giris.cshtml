@@ -1,0 +1,35 @@
+@model VetKlinik.ViewModels.GirisViewModel
+@{
+    ViewData["Title"] = "Giriş yap";
+}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-5">
+        <form class="randevu-kart hesap-kart" asp-action="Giris" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post" novalidate>
+            <h1 class="h2 mb-1">Giriş yap</h1>
+            <p class="text-secondary mb-4">Hayvanlarınızın aşı karnesi ve randevuları hesabınızda.</p>
+
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
+
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control" autocomplete="email" autofocus />
+                <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Sifre" class="form-label"></label>
+                <input asp-for="Sifre" class="form-control" autocomplete="current-password" />
+                <span asp-validation-for="Sifre" class="text-danger small"></span>
+            </div>
+            <div class="form-check mb-4">
+                <input asp-for="BeniHatirla" class="form-check-input" />
+                <label asp-for="BeniHatirla" class="form-check-label"></label>
+            </div>
+            <button type="submit" class="btn btn-turuncu w-100">Giriş yap</button>
+            <p class="text-center mt-4 mb-0">Hesabınız yok mu? <a asp-action="Kayit">Üye olun</a></p>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

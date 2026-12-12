@@ -1,0 +1,10 @@
+@model EvcilHayvan
+@* Fotoğraf yoksa pati simgeli yer tutucu. *@
+@if (Model.FotografYolu is not null)
+{
+    <img class="hayvan-foto" src="@Model.FotografYolu" alt="@Model.Ad" />
+}
+else
+{
+    <span class="hayvan-foto hayvan-foto--bos" aria-hidden="true"><svg width="44" height="44"><use href="#pati" /></svg></span>
+}

@@ -1,0 +1,32 @@
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<Kullanici> SignInManager
+@inject UserManager<Kullanici> UserManager
+
+<span class="d-flex align-items-center gap-3 ms-auto">
+@if (SignInManager.IsSignedIn(User))
+{
+    var kullanici = await UserManager.GetUserAsync(User);
+    <span class="text-white d-none d-md-inline">Merhaba, <b>@(kullanici?.Ad ?? User.Identity?.Name)</b></span>
+    @if (User.IsInRole(Roller.Uye))
+    {
+        <a class="text-white fw-bold" asp-area="" asp-controller="EvcilHayvan" asp-action="Index">Hayvanlarım</a>
+        <a class="text-white fw-bold" asp-area="" asp-controller="Randevu" asp-action="Index">Randevularım</a>
+    }
+    @if (User.IsInRole(Roller.Veteriner))
+    {
+        <a class="text-white fw-bold" asp-area="" asp-controller="Hekim" asp-action="Index">Hekim paneli</a>
+    }
+    @if (User.IsInRole(Roller.Admin))
+    {
+        <a class="text-white fw-bold" asp-area="Admin" asp-controller="Panel" asp-action="Index">Yönetim paneli</a>
+    }
+    <form class="d-inline" asp-area="" asp-controller="Hesap" asp-action="Cikis" method="post">
+        <button type="submit" class="btn btn-link p-0 text-white text-decoration-none fw-bold" style="font-size:inherit">Çıkış yap</button>
+    </form>
+}
+else
+{
+    <a class="text-white text-decoration-none" asp-area="" asp-controller="Hesap" asp-action="Giris">Giriş yap</a>
+    <a class="text-white text-decoration-none" asp-area="" asp-controller="Hesap" asp-action="Kayit">Üye ol</a>
+}
+</span>

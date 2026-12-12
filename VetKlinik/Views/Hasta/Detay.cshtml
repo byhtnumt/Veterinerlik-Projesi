@@ -1,0 +1,25 @@
+@model EvcilHayvan
+@{
+    ViewData["Title"] = $"{Model.Ad} · hasta kartı";
+}
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="panel-kart hayvan-ozet">
+            <partial name="_HayvanFoto" model="Model" />
+            <h1>@Model.Ad</h1>
+            <dl class="hayvan-bilgi">
+                <dt>Türü</dt><dd>@Bicim.Ad(Model.Tur)@(Model.Irk is null ? "" : " · " + Model.Irk)</dd>
+                <dt>Doğum tarihi</dt><dd>@Bicim.Tarih(Model.DogumTarihi) (@Bicim.Yas(Model.DogumTarihi, Bicim.Bugun))</dd>
+                <dt>Kilo</dt><dd>@Model.Kilo.ToString("0.##", Bicim.Turkce) kg</dd>
+                <dt>Sahibi</dt><dd>@Model.Sahip?.TamAd</dd>
+                <dt>İletişim</dt><dd>@Model.Sahip?.PhoneNumber<br />@Model.Sahip?.Email</dd>
+            </dl>
+            <a class="btn btn-beyaz btn-kucuk" asp-action="Index">Tüm hastalar</a>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <partial name="_AsiKarnesi" model="new AsiKarnesiViewModel(Model, Duzenlenebilir: true)" />
+    </div>
+</div>
+
+<partial name="_SilModal" />

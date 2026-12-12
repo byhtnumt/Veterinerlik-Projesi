@@ -1,0 +1,48 @@
+@model AsiKaydi
+@{
+    var yeni = Model.Id == 0;
+    ViewData["Title"] = (yeni ? "Aşı ekle" : "Aşı kaydını düzenle") + " · " + ViewData["HayvanAdi"];
+}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="panel-baslik">
+            <h1>@ViewData["Title"]</h1>
+        </div>
+        <form class="panel-kart" method="post" novalidate
+              asp-action="@(yeni ? "AsiEkle" : "AsiDuzenle")"
+              asp-route-hayvanId="@(yeni ? Model.EvcilHayvanId : null)"
+              asp-route-id="@(yeni ? null : Model.Id)">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+            <div class="row g-3">
+                <div class="col-12">
+                    <label asp-for="AsiAdi" class="form-label"></label>
+                    <input asp-for="AsiAdi" class="form-control" placeholder="Örneğin Kuduz, Karma aşı 2. doz" list="asiOnerileri" />
+                    @* Sık kullanılan aşılar için öneri listesi; serbest yazı da kabul edilir. *@
+                    <datalist id="asiOnerileri">
+                        <option value="Kuduz" /><option value="Karma aşı" /><option value="Lösemi (FeLV)" />
+                        <option value="Bronşin" /><option value="Lyme" /><option value="İç parazit" /><option value="Dış parazit" />
+                    </datalist>
+                    <span asp-validation-for="AsiAdi" class="text-danger small"></span>
+                </div>
+                <div class="col-sm-6">
+                    <label asp-for="YapildigiTarih" class="form-label"></label>
+                    <input asp-for="YapildigiTarih" class="form-control" type="date" asp-format="{0:yyyy-MM-dd}" max="@Bicim.Bugun.ToString("yyyy-MM-dd")" />
+                    <span asp-validation-for="YapildigiTarih" class="text-danger small"></span>
+                </div>
+                <div class="col-sm-6">
+                    <label asp-for="SonrakiDozTarihi" class="form-label">Sonraki doz tarihi <span class="fw-normal text-secondary">(varsa)</span></label>
+                    <input asp-for="SonrakiDozTarihi" class="form-control" type="date" asp-format="{0:yyyy-MM-dd}" />
+                    <span asp-validation-for="SonrakiDozTarihi" class="text-danger small"></span>
+                </div>
+            </div>
+            <div class="d-flex gap-2 mt-4">
+                <button type="submit" class="btn btn-turuncu">Kaydet</button>
+                <a class="btn btn-beyaz" asp-action="Detay" asp-route-id="@Model.EvcilHayvanId">Vazgeç</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

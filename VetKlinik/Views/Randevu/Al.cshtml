@@ -1,0 +1,72 @@
+@model RandevuAlViewModel
+@{
+    ViewData["Title"] = "Randevu al";
+    var bugun = Bicim.Bugun;
+}
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <div class="panel-baslik">
+            <h1>Randevu al</h1>
+        </div>
+        @* data-* adresleri randevu.js'in AJAX ile çağıracağı uç noktalar. *@
+        <form class="panel-kart" id="randevuForm" asp-action="Al" method="post" novalidate
+              data-hekim-url="@Url.Action("Hekimler")" data-saat-url="@Url.Action("Saatler")"
+              data-secili-hekim="@Model.VeterinerId" data-secili-saat="@(Model.Saat is TimeOnly s ? Bicim.Saat(s) : "")">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label asp-for="EvcilHayvanId" class="form-label"></label>
+                    <select asp-for="EvcilHayvanId" class="form-select" asp-items="@(new SelectList(Model.Hayvanlar, "Id", "Ad"))">
+                        <option value="">Seçin</option>
+                    </select>
+                    <span asp-validation-for="EvcilHayvanId" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="HizmetId" class="form-label"></label>
+                    <select asp-for="HizmetId" class="form-select">
+                        <option value="">Seçin</option>
+                        @foreach (var h in Model.Hizmetler)
+                        {
+                            <option value="@h.Id" selected="@(h.Id == Model.HizmetId)">@h.Ad · @h.SureDakika dk · @Bicim.TL(h.Ucret)</option>
+                        }
+                    </select>
+                    <span asp-validation-for="HizmetId" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="VeterinerId" class="form-label"></label>
+                    <select asp-for="VeterinerId" class="form-select" disabled="@(Model.HizmetId is null)">
+                        <option value="">Önce hizmet seçin</option>
+                    </select>
+                    <div class="form-text" id="hekimUzmanlik"></div>
+                    <span asp-validation-for="VeterinerId" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Gun" class="form-label"></label>
+                    <input asp-for="Gun" class="form-control" type="date" asp-format="{0:yyyy-MM-dd}"
+                           min="@bugun.ToString("yyyy-MM-dd")" max="@bugun.AddDays(RandevuServisi.EnFazlaGunSonra).ToString("yyyy-MM-dd")" />
+                    <div class="form-text">En fazla @RandevuServisi.EnFazlaGunSonra gün sonrasına randevu alabilirsiniz.</div>
+                    <span asp-validation-for="Gun" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <fieldset class="mt-4">
+                <legend>Boş saatler</legend>
+                <div id="saatler" class="saat-listesi" aria-live="polite">
+                    <p class="text-secondary mb-0">Hizmet, hekim ve gün seçince boş saatler burada görünür.</p>
+                </div>
+                <span asp-validation-for="Saat" class="text-danger small" id="saatHata"></span>
+            </fieldset>
+
+            <div class="d-flex flex-wrap align-items-center gap-3 mt-4">
+                <button type="submit" class="btn btn-turuncu">Randevu oluştur</button>
+                <span class="text-secondary small">Randevunuz "Bekliyor" olarak açılır; hekim onaylar ya da reddeder.</span>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/randevu.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,122 @@
+@{
+    // Ana sayfada menü, hero görselinin üstünde durur. Diğer sayfalarda normal akışta, krem zeminli bir bandın içindedir.
+    var heroUstunde = ViewData["HeroUstunde"] as bool? == true;
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Venpati Veteriner Kliniği</title>
+    <meta name="description" content="Kedi, köpek ve egzotik hayvanlar için hekim seçerek randevu alın; aşı karnesi ve muayene notları hesabınızda dursun." />
+    <meta name="theme-color" content="#0a7d7f" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='12' fill='%230fa3a3'/%3E%3Cg fill='%23fff'%3E%3Cellipse cx='20' cy='25' rx='8' ry='6.5'/%3E%3Ccircle cx='11' cy='17' r='3.2'/%3E%3Ccircle cx='16.5' cy='11.5' r='3.2'/%3E%3Ccircle cx='23.5' cy='11.5' r='3.2'/%3E%3Ccircle cx='29' cy='17' r='3.2'/%3E%3C/g%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <!-- Tekrar kullanılan pati simgesi: <svg><use href="#pati"/></svg> -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <symbol id="pati" viewBox="0 0 40 40"><g fill="currentColor"><ellipse cx="20" cy="27" rx="9" ry="7.5" /><circle cx="9.5" cy="17.5" r="3.8" /><circle cx="16" cy="10.5" r="3.8" /><circle cx="24" cy="10.5" r="3.8" /><circle cx="30.5" cy="17.5" r="3.8" /></g></symbol>
+    </svg>
+
+    <a class="visually-hidden-focusable btn btn-beyaz position-absolute m-2" style="z-index:50" href="#icerik">İçeriğe geç</a>
+
+    <div class="ust-serit py-2">
+        <div class="container d-flex justify-content-between align-items-center gap-3">
+            <span class="d-none d-sm-inline"><span class="rozet me-2">Yeni</span>Aşı karnesi artık hesabınızda</span>
+            <partial name="_LoginPartial" />
+        </div>
+    </div>
+
+    <div class="@(heroUstunde ? "" : "ust-band pati-desen")">
+        <header class="site-ust @(heroUstunde ? "" : "site-ust--duz")">
+            <div class="container">
+                <div class="text-center">
+                    <a class="logo-sekme" asp-area="" asp-controller="Home" asp-action="Index" aria-label="Venpati Veteriner Kliniği, ana sayfa">
+                        <svg width="34" height="34" style="color:var(--vp-turuncu)" aria-hidden="true"><use href="#pati" /></svg>
+                        <span class="ad">VENPATİ</span>
+                        <span class="alt">VETERİNER KLİNİĞİ</span>
+                    </a>
+                </div>
+                <nav class="navbar navbar-expand-lg menu-hap mt-3" aria-label="Ana menü">
+                    <button class="navbar-toggler ms-auto" type="button" data-bs-toggle="collapse" data-bs-target="#anaMenu" aria-controls="anaMenu" aria-expanded="false" aria-label="Menüyü aç">
+                        <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M4 8h18M4 13h18M4 18h18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" /></svg>
+                    </button>
+                    <div class="collapse navbar-collapse" id="anaMenu">
+                        <ul class="navbar-nav me-auto">
+                            <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Ana sayfa</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="hizmetler">Hizmetler</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="hekimler">Hekimler</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="asi">Aşı karnesi</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="sss">S.S.S.</a></li>
+                            <li class="nav-item"><a class="nav-link" href="#iletisim">İletişim</a></li>
+                        </ul>
+                        <a class="btn-randevu mt-2 mt-lg-0" asp-area="" asp-controller="Randevu" asp-action="Al"><svg width="22" height="22" aria-hidden="true"><use href="#pati" /></svg>Randevu al</a>
+                    </div>
+                </nav>
+            </div>
+        </header>
+    </div>
+
+    <main id="icerik" class="@(heroUstunde ? "" : "container sayfa-icerik")">
+        @if (TempData["Bilgi"] is string bilgi)
+        {
+            <div class="alert alert-success bilgi-mesaji" role="status">@bilgi</div>
+        }
+        @if (TempData["Hata"] is string hata)
+        {
+            <div class="alert alert-danger bilgi-mesaji" role="alert">@hata</div>
+        }
+        @RenderBody()
+    </main>
+
+    <div class="container">
+        <div class="cta-hap">
+            <h2>Evcil dostunuzun aşı günü yaklaşıyor mu?</h2>
+            <a class="btn btn-beyaz" asp-area="" asp-controller="Randevu" asp-action="Al">Randevu al</a>
+        </div>
+    </div>
+    <footer class="site-alt" id="iletisim">
+        <div class="container">
+            <div class="row g-5">
+                <div class="col-lg-4">
+                    <div class="logo-alt d-flex align-items-center gap-2"><svg width="40" height="40" style="color:var(--vp-turuncu)" aria-hidden="true"><use href="#pati" /></svg>VENPATİ</div>
+                    <p class="mt-3 mb-0">Veteriner randevusu ve hasta takibi. Bir Web Programlama dersi projesidir.</p>
+                </div>
+                <div class="col-6 col-lg-4">
+                    <h3>Hizmetler</h3>
+                    <ul>
+                        <li><a asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="hizmetler">Muayene</a></li>
+                        <li><a asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="hizmetler">Aşı</a></li>
+                        <li><a asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="hizmetler">Kısırlaştırma</a></li>
+                        <li><a asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="hizmetler">Diş temizliği</a></li>
+                        <li><a asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="hizmetler">Tıraş ve bakım</a></li>
+                    </ul>
+                </div>
+                <div class="col-6 col-lg-4">
+                    <h3>Yardım</h3>
+                    <ul>
+                        <li><a asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="sss">Sık sorulan sorular</a></li>
+                        <li><a asp-area="" asp-controller="Randevu" asp-action="Al">Randevu talebi</a></li>
+                        <li><a asp-area="" asp-controller="Home" asp-action="Privacy">Gizlilik</a></li>
+                        <li><a asp-area="" asp-controller="Home" asp-action="Kaynaklar">Fotoğraf kaynakları</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="alt-cizgi d-flex flex-wrap justify-content-between gap-2">
+                <span>&copy; @DateTime.Now.Year Venpati</span>
+                <a asp-area="" asp-controller="Home" asp-action="Kaynaklar">Fotoğraflar: Wikimedia Commons</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

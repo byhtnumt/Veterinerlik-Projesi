@@ -1,0 +1,53 @@
+@model VetKlinik.ViewModels.KayitViewModel
+@{
+    ViewData["Title"] = "Üye ol";
+}
+<div class="row justify-content-center">
+    <div class="col-md-10 col-lg-7">
+        <form class="randevu-kart hesap-kart" asp-action="Kayit" method="post" novalidate>
+            <h1 class="h2 mb-1">Üye ol</h1>
+            <p class="text-secondary mb-4">Üye olduktan sonra evcil hayvanlarınızı ekleyip randevu alabilirsiniz.</p>
+
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
+
+            <div class="row g-3">
+                <div class="col-sm-6">
+                    <label asp-for="Ad" class="form-label"></label>
+                    <input asp-for="Ad" class="form-control" autocomplete="given-name" />
+                    <span asp-validation-for="Ad" class="text-danger small"></span>
+                </div>
+                <div class="col-sm-6">
+                    <label asp-for="Soyad" class="form-label"></label>
+                    <input asp-for="Soyad" class="form-control" autocomplete="family-name" />
+                    <span asp-validation-for="Soyad" class="text-danger small"></span>
+                </div>
+                <div class="col-sm-6">
+                    <label asp-for="Email" class="form-label"></label>
+                    <input asp-for="Email" class="form-control" autocomplete="email" />
+                    <span asp-validation-for="Email" class="text-danger small"></span>
+                </div>
+                <div class="col-sm-6">
+                    <label asp-for="Telefon" class="form-label"></label>
+                    <input asp-for="Telefon" class="form-control" type="tel" placeholder="05xx xxx xx xx" autocomplete="tel" />
+                    <span asp-validation-for="Telefon" class="text-danger small"></span>
+                </div>
+                <div class="col-sm-6">
+                    <label asp-for="Sifre" class="form-label"></label>
+                    <input asp-for="Sifre" class="form-control" autocomplete="new-password" />
+                    <span asp-validation-for="Sifre" class="text-danger small"></span>
+                </div>
+                <div class="col-sm-6">
+                    <label asp-for="SifreTekrar" class="form-label"></label>
+                    <input asp-for="SifreTekrar" class="form-control" autocomplete="new-password" />
+                    <span asp-validation-for="SifreTekrar" class="text-danger small"></span>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-turuncu w-100 mt-4">Üye ol</button>
+            <p class="text-center mt-4 mb-0">Zaten üye misiniz? <a asp-action="Giris">Giriş yapın</a></p>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

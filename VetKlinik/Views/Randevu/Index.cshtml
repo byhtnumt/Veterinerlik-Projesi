@@ -1,0 +1,65 @@
+@model List<Randevu>
+@{
+    ViewData["Title"] = "Randevularım";
+    var simdi = RandevuServisi.Simdi;
+    var yaklasan = Model.Where(r => r.BaslangicZamani >= simdi).OrderBy(r => r.BaslangicZamani).ToList();
+    var gecmis = Model.Where(r => r.BaslangicZamani < simdi).ToList();
+}
+<div class="panel-baslik">
+    <h1>Randevularım</h1>
+    <a class="btn btn-turuncu" asp-action="Al">Randevu al</a>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="panel-kart text-center py-5">
+        <p class="fs-5 fw-bold mb-1">Henüz randevunuz yok.</p>
+        <p class="text-secondary">Hekiminizi seçin, boş saati görün; randevunuzu hekim onaylasın.</p>
+        <a class="btn btn-turuncu" asp-action="Al">İlk randevumu al</a>
+    </div>
+}
+else
+{
+    foreach (var (baslik, liste) in new[] { ("Yaklaşan", yaklasan), ("Geçmiş", gecmis) })
+    {
+        if (liste.Count == 0) continue;
+        <h2 class="h4 mt-4 mb-3" style="color:var(--vp-turkuaz-koyu)">@baslik</h2>
+        <div class="row g-3">
+            @foreach (var r in liste)
+            {
+                <div class="col-md-6">
+                    <div class="randevu-satir">
+                        <div class="randevu-tarih">
+                            <b>@r.BaslangicZamani.ToString("dd", Bicim.Turkce)</b>
+                            <span>@r.BaslangicZamani.ToString("MMM", Bicim.Turkce)</span>
+                        </div>
+                        <div class="flex-grow-1">
+                            <div class="d-flex justify-content-between gap-2">
+                                <b>@r.EvcilHayvan!.Ad · @r.Hizmet!.Ad</b>
+                                <partial name="_RandevuDurumu" model="r.Durum" />
+                            </div>
+                            <div class="small text-secondary">
+                                @r.BaslangicZamani.ToString("dddd HH:mm", Bicim.Turkce)–@r.BitisZamani.ToString("HH:mm") · @r.Veteriner!.TamAd · @Bicim.TL(r.Ucret)
+                            </div>
+                            @if (r.Durum == RandevuDurumu.Reddedildi && r.RetNedeni is not null)
+                            {
+                                <div class="small mt-1"><b>Hekimin notu:</b> @r.RetNedeni</div>
+                            }
+                            @if (r.Durum == RandevuDurumu.Tamamlandi && r.MuayeneNotu is not null)
+                            {
+                                <div class="muayene-notu"><b>Hekim notu:</b> @r.MuayeneNotu</div>
+                            }
+                            @if (RandevuServisi.IptalEdilebilir(r))
+                            {
+                                @* data-onay: site.js göndermeden önce onay sorar *@
+                                <form asp-action="Iptal" asp-route-id="@r.Id" method="post" class="mt-2" data-onay="@r.EvcilHayvan.Ad için @r.BaslangicZamani.ToString("d MMMM HH:mm", Bicim.Turkce) randevusunu iptal etmek istiyor musunuz?">
+                                    <button type="submit" class="btn btn-link p-0 small fw-bold text-danger">Randevuyu iptal et</button>
+                                </form>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+}

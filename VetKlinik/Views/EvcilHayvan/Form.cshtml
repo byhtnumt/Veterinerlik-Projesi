@@ -1,0 +1,66 @@
+@model EvcilHayvanFormViewModel
+@{
+    var yeni = Model.Id is null;
+    ViewData["Title"] = yeni ? "Hayvan ekle" : $"{Model.Ad} bilgilerini düzenle";
+}
+<div class="panel-baslik">
+    <h1>@ViewData["Title"]</h1>
+</div>
+@* Dosya yüklemek için enctype="multipart/form-data" şart; yoksa dosya sunucuya gitmez. *@
+<form class="panel-kart" asp-action="@(yeni ? "Ekle" : "Duzenle")" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data" novalidate>
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label asp-for="Ad" class="form-label"></label>
+            <input asp-for="Ad" class="form-control" />
+            <span asp-validation-for="Ad" class="text-danger small"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="Tur" class="form-label"></label>
+            @* GetEnumSelectList, enum değerlerini [Display] adlarıyla listeler. *@
+            <select asp-for="Tur" class="form-select" asp-items="Html.GetEnumSelectList<HayvanTuru>()">
+                <option value="">Seçin</option>
+            </select>
+            <span asp-validation-for="Tur" class="text-danger small"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="Irk" class="form-label"></label>
+            <input asp-for="Irk" class="form-control" placeholder="Örneğin Tekir, Golden Retriever" />
+            <span asp-validation-for="Irk" class="text-danger small"></span>
+        </div>
+        <div class="col-sm-6 col-md-3">
+            <label asp-for="DogumTarihi" class="form-label"></label>
+            <input asp-for="DogumTarihi" class="form-control" type="date" asp-format="{0:yyyy-MM-dd}" max="@Bicim.Bugun.ToString("yyyy-MM-dd")" />
+            <span asp-validation-for="DogumTarihi" class="text-danger small"></span>
+        </div>
+        <div class="col-sm-6 col-md-3">
+            <label asp-for="Kilo" class="form-label"></label>
+            <input asp-for="Kilo" class="form-control" type="number" min="0.01" max="500" step="0.01" />
+            <span asp-validation-for="Kilo" class="text-danger small"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="Fotograf" class="form-label">Fotoğraf <span class="fw-normal text-secondary">(isteğe bağlı)</span></label>
+            <input asp-for="Fotograf" class="form-control" type="file" accept=".jpg,.jpeg,.png,.webp" />
+            <div class="form-text">JPG, PNG veya WebP, en fazla 2 MB.</div>
+            <span asp-validation-for="Fotograf" class="text-danger small"></span>
+            @if (Model.MevcutFotografYolu is not null)
+            {
+                <div class="form-check mt-2">
+                    <input asp-for="FotografiKaldir" class="form-check-input" />
+                    <label asp-for="FotografiKaldir" class="form-check-label"></label>
+                </div>
+            }
+        </div>
+        <div class="col-md-6 d-flex align-items-end">
+            <img id="fotoOnizleme" class="hayvan-foto @(Model.MevcutFotografYolu is null ? "d-none" : "")" src="@Model.MevcutFotografYolu" alt="Fotoğraf önizlemesi" />
+        </div>
+    </div>
+    <div class="d-flex gap-2 mt-4">
+        <button type="submit" class="btn btn-turuncu">Kaydet</button>
+        <a class="btn btn-beyaz" asp-action="@(yeni ? "Index" : "Detay")" asp-route-id="@Model.Id">Vazgeç</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

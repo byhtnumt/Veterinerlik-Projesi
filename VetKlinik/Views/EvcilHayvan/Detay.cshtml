@@ -1,0 +1,54 @@
+@model EvcilHayvan
+@{
+    ViewData["Title"] = Model.Ad;
+}
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="panel-kart hayvan-ozet">
+            <partial name="_HayvanFoto" model="Model" />
+            <h1>@Model.Ad</h1>
+            <dl class="hayvan-bilgi">
+                <dt>Türü</dt><dd>@Bicim.Ad(Model.Tur)</dd>
+                <dt>Irkı</dt><dd>@(Model.Irk ?? "Belirtilmedi")</dd>
+                <dt>Doğum tarihi</dt><dd>@Bicim.Tarih(Model.DogumTarihi) (@Bicim.Yas(Model.DogumTarihi, Bicim.Bugun))</dd>
+                <dt>Kilo</dt><dd>@Model.Kilo.ToString("0.##", Bicim.Turkce) kg</dd>
+            </dl>
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-turkuaz btn-kucuk" asp-action="Duzenle" asp-route-id="@Model.Id">Düzenle</a>
+                <button type="button" class="btn btn-outline-danger btn-kucuk" data-bs-toggle="modal" data-bs-target="#silModal"
+                        data-url="@Url.Action("Sil", new { id = Model.Id })" data-ad="@Model.Ad">Sil</button>
+                <a class="btn btn-beyaz btn-kucuk" asp-action="Index">Tüm hayvanlarım</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <partial name="_AsiKarnesi" model="new AsiKarnesiViewModel(Model, Duzenlenebilir: false)" />
+
+        <div class="asi-kart mt-4">
+            <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
+                <h2 class="h3 m-0" style="color:var(--vp-turkuaz-koyu)">Randevular</h2>
+                <a class="btn btn-turuncu btn-kucuk" asp-controller="Randevu" asp-action="Al" asp-route-evcilHayvanId="@Model.Id">Randevu al</a>
+            </div>
+            @if (Model.Randevular.Count == 0)
+            {
+                <p class="text-secondary mb-0 mt-2">Henüz randevu yok.</p>
+            }
+            @foreach (var r in Model.Randevular.OrderByDescending(r => r.BaslangicZamani))
+            {
+                <div class="asi-satir">
+                    <div>
+                        <div class="ad">@r.Hizmet!.Ad · @r.Veteriner!.TamAd</div>
+                        <div class="tarih">@r.BaslangicZamani.ToString("d MMMM yyyy, HH:mm", Bicim.Turkce)</div>
+                        @if (r.MuayeneNotu is not null)
+                        {
+                            <div class="muayene-notu"><b>Hekim notu:</b> @r.MuayeneNotu</div>
+                        }
+                    </div>
+                    <partial name="_RandevuDurumu" model="r.Durum" />
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<partial name="_SilModal" />

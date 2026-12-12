@@ -1,0 +1,12 @@
+@model RandevuDurumu
+@{
+    var sinif = Model switch
+    {
+        RandevuDurumu.Bekliyor => "etiket-yaklasan",
+        RandevuDurumu.Onaylandi => "etiket-yapildi",
+        RandevuDurumu.Tamamlandi => "etiket-onay",
+        RandevuDurumu.Reddedildi => "etiket-gecikti",
+        _ => "etiket-tek"
+    };
+}
+<span class="etiket @sinif">@Bicim.Ad(Model)</span>

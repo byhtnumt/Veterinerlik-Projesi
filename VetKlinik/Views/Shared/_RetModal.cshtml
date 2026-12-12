@@ -1,0 +1,20 @@
+@* Ret penceresi: "Reddet" düğmesi data-url ve data-ad taşır; site.js forma yazar. Neden isteğe bağlıdır. *@
+<div class="modal fade" id="retModal" tabindex="-1" aria-labelledby="retModalBaslik" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content vp-modal" id="retForm" method="post" asp-antiforgery="true">
+            <div class="modal-header border-0">
+                <h2 class="modal-title h4" id="retModalBaslik">Randevuyu reddet</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+            <div class="modal-body">
+                <p><b id="retKayitAdi"></b> randevusu reddedilecek ve saat boşalacak.</p>
+                <label class="form-label fw-bold" for="retNeden">Neden <span class="fw-normal text-secondary">(isteğe bağlı, üye görür)</span></label>
+                <textarea class="form-control" id="retNeden" name="neden" rows="2" maxlength="300" placeholder="Örneğin: O gün ameliyattayım, lütfen başka bir gün seçin."></textarea>
+            </div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-beyaz" data-bs-dismiss="modal">Vazgeç</button>
+                <button type="submit" class="btn btn-danger">Reddet</button>
+            </div>
+        </form>
+    </div>
+</div>

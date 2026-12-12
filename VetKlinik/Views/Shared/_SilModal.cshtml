@@ -1,0 +1,18 @@
+@* Ortak silme onayı. "Sil" düğmesi data-url ve data-ad taşır; site.js bunları forma yazar. *@
+<div class="modal fade" id="silModal" tabindex="-1" aria-labelledby="silModalBaslik" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content vp-modal" id="silForm" method="post" asp-antiforgery="true">
+            <div class="modal-header border-0">
+                <h2 class="modal-title h4" id="silModalBaslik">Silmek istediğinize emin misiniz?</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-0"><b id="silKayitAdi"></b> kalıcı olarak silinecek. Bu işlem geri alınamaz.</p>
+            </div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-beyaz" data-bs-dismiss="modal">Vazgeç</button>
+                <button type="submit" class="btn btn-danger">Evet, sil</button>
+            </div>
+        </form>
+    </div>
+</div>
