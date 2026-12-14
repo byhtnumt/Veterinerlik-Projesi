@@ -1,0 +1,28 @@
+@{
+    // İç içe düzen: sitenin ana düzenini (üst menü, alt bilgi) kullanır, içine sol menüyü ekler.
+    Layout = "/Views/Shared/_Layout.cshtml";
+    var aktif = ViewContext.RouteData.Values["controller"]?.ToString();
+    string Sinif(string ad) => aktif == ad ? "active" : "";
+}
+<div class="row g-4">
+    <aside class="col-lg-3">
+        <nav class="panel-menu" aria-label="Yönetim menüsü">
+            <p class="panel-menu-baslik">Yönetim paneli</p>
+            <a class="@Sinif("Panel")" asp-area="Admin" asp-controller="Panel" asp-action="Index">Genel bakış</a>
+            <a class="@Sinif("Randevu")" asp-area="Admin" asp-controller="Randevu" asp-action="Index">Randevular</a>
+            <a class="@Sinif("Hizmet")" asp-area="Admin" asp-controller="Hizmet" asp-action="Index">Hizmetler</a>
+            <a class="@Sinif("Uzmanlik")" asp-area="Admin" asp-controller="Uzmanlik" asp-action="Index">Uzmanlık alanları</a>
+            <a class="@Sinif("Veteriner")" asp-area="Admin" asp-controller="Veteriner" asp-action="Index">Veterinerler</a>
+            <a asp-area="" asp-controller="Hasta" asp-action="Index">Hastalar ve aşılar</a>
+        </nav>
+    </aside>
+    <div class="col-lg-9">
+        @RenderBody()
+    </div>
+</div>
+
+<partial name="_SilModal" />
+
+@section Scripts {
+    @await RenderSectionAsync("Scripts", required: false)
+}

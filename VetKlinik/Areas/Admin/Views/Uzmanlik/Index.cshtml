@@ -1,0 +1,38 @@
+@model List<Uzmanlik>
+@{
+    ViewData["Title"] = "Uzmanlık alanları";
+}
+<div class="panel-baslik">
+    <h1>Uzmanlık alanları</h1>
+    <a class="btn btn-turuncu" asp-action="Ekle">Yeni uzmanlık</a>
+</div>
+<div class="panel-kart">
+    @if (Model.Count == 0)
+    {
+        <p class="mb-0">Henüz uzmanlık alanı yok.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table vp-tablo">
+                <thead>
+                    <tr><th>Uzmanlık alanı</th><th>Hekim sayısı</th><th><span class="visually-hidden">İşlemler</span></th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var u in Model)
+                    {
+                        <tr>
+                            <td><b>@u.Ad</b></td>
+                            <td>@u.Veterinerler.Count</td>
+                            <td class="islemler">
+                                <a class="btn btn-turkuaz btn-kucuk" asp-action="Duzenle" asp-route-id="@u.Id">Düzenle</a>
+                                <button type="button" class="btn btn-outline-danger btn-kucuk" data-bs-toggle="modal" data-bs-target="#silModal"
+                                        data-url="@Url.Action("Sil", new { id = u.Id })" data-ad="@u.Ad">Sil</button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

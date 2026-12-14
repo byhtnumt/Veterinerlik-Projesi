@@ -1,0 +1,115 @@
+@model VeterinerFormViewModel
+@{
+    var yeni = Model.Id is null;
+    ViewData["Title"] = yeni ? "Yeni veteriner" : "Veterineri düzenle";
+}
+<div class="panel-baslik">
+    <h1>@ViewData["Title"]</h1>
+</div>
+<form class="panel-kart" asp-action="@(yeni ? "Ekle" : "Duzenle")" asp-route-id="@Model.Id" method="post" novalidate>
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+    <fieldset class="mb-4">
+        <legend>Hekim bilgileri</legend>
+        <div class="row g-3">
+            <div class="col-md-3">
+                <label asp-for="Unvan" class="form-label"></label>
+                <input asp-for="Unvan" class="form-control" placeholder="Vet. Hekim" />
+                <span asp-validation-for="Unvan" class="text-danger small"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="Ad" class="form-label"></label>
+                <input asp-for="Ad" class="form-control" />
+                <span asp-validation-for="Ad" class="text-danger small"></span>
+            </div>
+            <div class="col-md-5">
+                <label asp-for="Soyad" class="form-label"></label>
+                <input asp-for="Soyad" class="form-control" />
+                <span asp-validation-for="Soyad" class="text-danger small"></span>
+            </div>
+        </div>
+    </fieldset>
+
+    <fieldset class="mb-4">
+        <legend>Giriş hesabı</legend>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control" autocomplete="off" />
+                <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Sifre" class="form-label">@(yeni ? "Şifre" : "Yeni şifre")</label>
+                <input asp-for="Sifre" class="form-control" autocomplete="new-password" />
+                <span asp-validation-for="Sifre" class="text-danger small"></span>
+                @if (!yeni)
+                {
+                    <div class="form-text">Boş bırakırsanız şifre değişmez.</div>
+                }
+            </div>
+        </div>
+    </fieldset>
+
+    <fieldset class="mb-4">
+        <legend>Uzmanlık alanları</legend>
+        <div class="secim-listesi">
+            @foreach (var u in Model.TumUzmanliklar)
+            {
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="UzmanlikIdleri" value="@u.Id" id="uz-@u.Id" checked="@Model.UzmanlikIdleri.Contains(u.Id)" />
+                    <label class="form-check-label" for="uz-@u.Id">@u.Ad</label>
+                </div>
+            }
+        </div>
+    </fieldset>
+
+    <fieldset class="mb-4">
+        <legend>Verdiği hizmetler</legend>
+        <p class="form-text mt-0">Üye randevu alırken yalnızca bu hizmeti veren hekimleri görür.</p>
+        <div class="secim-listesi">
+            @foreach (var h in Model.TumHizmetler)
+            {
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="HizmetIdleri" value="@h.Id" id="hz-@h.Id" checked="@Model.HizmetIdleri.Contains(h.Id)" />
+                    <label class="form-check-label" for="hz-@h.Id">@h.Ad</label>
+                </div>
+            }
+        </div>
+    </fieldset>
+
+    <fieldset>
+        <legend>Haftalık çalışma planı</legend>
+        <div class="table-responsive">
+            <table class="table vp-tablo calisma-tablo">
+                <thead><tr><th>Gün</th><th>Çalışıyor</th><th>Başlangıç</th><th>Bitiş</th></tr></thead>
+                <tbody>
+                    @for (var i = 0; i < Model.CalismaGunleri.Count; i++)
+                    {
+                        @* Liste elemanları CalismaGunleri[0].Baslangic gibi adlarla gönderilir; model bağlayıcı listeyi bu sırayla kurar. *@
+                        <tr>
+                            <td>
+                                <input type="hidden" asp-for="CalismaGunleri[i].Gun" />
+                                <b>@Bicim.GunAdi(Model.CalismaGunleri[i].Gun)</b>
+                            </td>
+                            <td><input class="form-check-input" asp-for="CalismaGunleri[i].Calisiyor" aria-label="@Bicim.GunAdi(Model.CalismaGunleri[i].Gun) çalışıyor" /></td>
+                            <td><input class="form-control" type="time" asp-for="CalismaGunleri[i].Baslangic" asp-format="{0:HH:mm}" /></td>
+                            <td>
+                                <input class="form-control" type="time" asp-for="CalismaGunleri[i].Bitis" asp-format="{0:HH:mm}" />
+                                <span asp-validation-for="CalismaGunleri[i].Bitis" class="text-danger small"></span>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </fieldset>
+
+    <div class="d-flex gap-2 mt-4">
+        <button type="submit" class="btn btn-turuncu">Kaydet</button>
+        <a class="btn btn-beyaz" asp-action="Index">Vazgeç</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

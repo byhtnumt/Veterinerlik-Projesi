@@ -1,0 +1,39 @@
+@model List<Hizmet>
+@{
+    ViewData["Title"] = "Hizmetler";
+}
+<div class="panel-baslik">
+    <h1>Hizmetler</h1>
+    <a class="btn btn-turuncu" asp-action="Ekle">Yeni hizmet</a>
+</div>
+<div class="panel-kart">
+    @if (Model.Count == 0)
+    {
+        <p class="mb-0">Henüz hizmet yok.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table vp-tablo">
+                <thead>
+                    <tr><th>Hizmet</th><th>Süre</th><th>Ücret</th><th><span class="visually-hidden">İşlemler</span></th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var h in Model)
+                    {
+                        <tr>
+                            <td><b>@h.Ad</b><div class="small text-secondary d-none d-md-block">@h.Aciklama</div></td>
+                            <td class="text-nowrap">@h.SureDakika dk</td>
+                            <td class="text-nowrap">@Bicim.TL(h.Ucret)</td>
+                            <td class="islemler">
+                                <a class="btn btn-turkuaz btn-kucuk" asp-action="Duzenle" asp-route-id="@h.Id">Düzenle</a>
+                                <button type="button" class="btn btn-outline-danger btn-kucuk" data-bs-toggle="modal" data-bs-target="#silModal"
+                                        data-url="@Url.Action("Sil", new { id = h.Id })" data-ad="@h.Ad">Sil</button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

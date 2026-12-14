@@ -1,0 +1,14 @@
+@model PanelOzetViewModel
+@{
+    ViewData["Title"] = "Yönetim paneli";
+}
+<div class="panel-baslik">
+    <h1>Genel bakış</h1>
+</div>
+<div class="row g-3">
+    <div class="col-sm-6 col-xl-4"><a class="sayac" asp-controller="Hizmet" asp-action="Index"><b>@Model.HizmetSayisi</b><span>hizmet</span></a></div>
+    <div class="col-sm-6 col-xl-4"><a class="sayac" asp-controller="Veteriner" asp-action="Index"><b>@Model.VeterinerSayisi</b><span>veteriner</span></a></div>
+    <div class="col-sm-6 col-xl-4"><a class="sayac" asp-controller="Uzmanlik" asp-action="Index"><b>@Model.UzmanlikSayisi</b><span>uzmanlık alanı</span></a></div>
+    <div class="col-sm-6 col-xl-4"><div class="sayac"><b>@Model.UyeSayisi</b><span>üye</span></div></div>
+    <div class="col-sm-6 col-xl-4"><a class="sayac" asp-controller="Randevu" asp-action="Index" asp-route-durum="Bekliyor"><b>@Model.BekleyenRandevuSayisi</b><span>onay bekleyen randevu</span></a></div>
+</div>
