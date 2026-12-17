@@ -66,7 +66,7 @@ Aynı iş kuralları bir **REST API** ve yapay zekâ asistanlarının kullanabil
 | **Ziyaretçi** | Hizmetleri ve hekimleri görür, üye olur. |
 | **Üye** | Evcil hayvan ekler, düzenler ve siler (fotoğraflı). Aşı karnesini görür. Randevu alır, hekimini, gününü ya da saatini değiştirir ve iptal eder. Hekim notunu ve ret nedenini görür. |
 | **Veteriner** | Günlük ajandasını görür. Bekleyen randevularını onaylar ya da reddeder (isteğe bağlı nedenle). Saati gelen muayeneyi notla tamamlar. Hastalarının aşı kayıtlarını ekler, düzenler ve siler. |
-| **Admin** | Panelde özet sayılar görür. Hizmet ve uzmanlık alanı CRUD işlemleri yapar. Hekim CRUD işlemlerini giriş hesabı, uzmanlıklar, hizmetler ve haftalık çalışma planıyla birlikte tek formda yapar. Tüm randevuları hekime, duruma ve tarihe göre filtreler; onaylar, reddeder, hekimini ve saatini değiştirir, siler. Klinik ayarlarında adı, adresi, telefonu ve açılış/kapanış saatlerini düzenler. Tüm hastaları ve aşıları yönetir. |
+| **Admin** | Panelde özet sayılar görür. Hizmet ve uzmanlık alanı CRUD işlemleri yapar. Hekim CRUD işlemlerini giriş hesabı, uzmanlıklar, hizmetler ve haftalık çalışma planıyla birlikte tek formda yapar. Tüm randevuları hekime, duruma ve tarihe göre filtreler; onaylar, reddeder, hekimini ve saatini değiştirir, siler. Klinik ayarlarında adı, adresi, telefonu ve açılış/kapanış saatlerini düzenler. Ciro raporunda hizmetlere göre randevu sayılarını ve ciroyu tarih aralığına göre görür. Tüm hastaları ve aşıları yönetir. |
 
 ### Randevu kuralları
 
@@ -342,7 +342,7 @@ var liste = await sorgu.OrderBy(r => r.BaslangicZamani).ToListAsync();
 return Ok(liste.Select(RandevuDto.Olustur));             // entity değil DTO döner
 ```
 
-**LINQ ile gruplama (ciro raporu).** `RaporServisi`, randevuları hizmete göre `GroupBy` ile gruplar. Sayımlar ve toplam veritabanında tek bir `GROUP BY` sorgusuyla hesaplanır. Ciro yalnızca **tamamlanan** randevuların, randevu anında kaydedilen ücretlerinden toplanır. Hiç randevusu olmayan hizmetler de raporda 0 ile görünür.
+**LINQ ile gruplama (ciro raporu).** `RaporServisi`, randevuları hizmete göre `GroupBy` ile gruplar. Sayımlar ve toplam veritabanında tek bir `GROUP BY` sorgusuyla hesaplanır. Ciro yalnızca **tamamlanan** randevuların, randevu anında kaydedilen ücretlerinden toplanır. Hiç randevusu olmayan hizmetler de raporda 0 ile görünür. Aynı rapor admin panelinde **Ciro raporu** sayfasında (`/Admin/Rapor`) tarih filtresiyle tablo olarak da gösterilir; sayfa ve API aynı servis metodunu (`HizmetRaporuAsync`) çağırdığı için rakamlar her zaman aynıdır.
 
 ```csharp
 var gruplar = await randevular
