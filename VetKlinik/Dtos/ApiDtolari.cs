@@ -97,6 +97,18 @@ public record RandevuDto(
         r.Durum, RandevuServisi.IptalEdilebilir(r), r.MuayeneNotu, r.RetNedeni);
 }
 
+// ---- Rapor (yalnızca Admin) ----
+public record HizmetRaporSatiriDto(
+    int HizmetId, string HizmetAdi, int ToplamRandevu, int Tamamlanan, int BekleyenVeOnayli, int IptalVeRet, decimal Ciro)
+{
+    public static HizmetRaporSatiriDto Olustur(HizmetRaporSatiri s) =>
+        new(s.HizmetId, s.HizmetAdi, s.ToplamRandevu, s.Tamamlanan, s.BekleyenVeOnayli, s.IptalVeRet, s.Ciro);
+}
+
+// Raporun tamamı: seçilen aralık, hizmet satırları ve genel toplamlar.
+public record HizmetRaporuDto(
+    DateOnly? Baslangic, DateOnly? Bitis, int ToplamRandevu, decimal ToplamCiro, List<HizmetRaporSatiriDto> Hizmetler);
+
 public class RandevuOlusturDto
 {
     [Required(ErrorMessage = "Evcil hayvan zorunludur.")]

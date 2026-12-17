@@ -127,6 +127,7 @@ builder.Services.AddScoped<RandevuServisi>();
 builder.Services.AddScoped<EvcilHayvanServisi>();
 builder.Services.AddScoped<AsiServisi>();
 builder.Services.AddScoped<VeterinerServisi>();
+builder.Services.AddScoped<RaporServisi>();
 
 builder.Services.AddControllersWithViews(options =>
 {

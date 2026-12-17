@@ -1,11 +1,12 @@
 # Venpati — Veteriner Kliniği Randevu ve Hasta Takip Sistemi
 
-| | |
-|---|---|
-| **Ders** | Web Programlama, 2026-2027 Güz |
-| **Öğrenci** | [Ad Soyad — doldurulacak] |
-| **Öğrenci no** | b241210070 |
-| **Şube** | [doldurulacak] |
+| Öğrenci no | Ad Soyad | Ders grubu |
+|---|---|---|
+| B241210070 | Umut Beyhatun | 1-A |
+| B241210066 | Taha Arda Baş | 1-A |
+
+- **Ders:** Web Programlama, 2026-2027 Güz
+- **GitHub:** https://github.com/byhtnumt/Veterinerlik-Projesi
 
 Venpati, bir veteriner kliniğinin randevu ve hasta takibini yapan bir ASP.NET Core MVC uygulamasıdır.
 
@@ -322,6 +323,7 @@ Belge ve deneme ekranı geliştirme ortamında `/swagger` adresindedir.
 | GET | `/api/randevular/{id}` | Üye | Tek bir randevu |
 | POST | `/api/randevular` | Üye | Randevu oluşturur |
 | POST | `/api/randevular/{id}/iptal` | Üye | Randevuyu iptal eder |
+| GET | `/api/raporlar/hizmetler?baslangic=&bitis=` | Admin | Hizmet türüne göre randevu sayısı ve ciro |
 
 **LINQ ile filtreleme.** Sorgu adım adım kurulur ve yalnızca gönderilen filtreler `Where` olarak eklenir. Sorgu `ToListAsync` çağrısında tek bir SQL olarak çalışır. Örnek (`RandevularApiController`):
 
@@ -332,6 +334,21 @@ if (hayvanId is not null)   sorgu = sorgu.Where(r => r.EvcilHayvanId == hayvanId
 if (baslangic is not null)  sorgu = sorgu.Where(r => r.BaslangicZamani >= baslangic.Value.ToDateTime(TimeOnly.MinValue));
 var liste = await sorgu.OrderBy(r => r.BaslangicZamani).ToListAsync();
 return Ok(liste.Select(RandevuDto.Olustur));             // entity değil DTO döner
+```
+
+**LINQ ile gruplama (ciro raporu).** `RaporServisi`, randevuları hizmete göre `GroupBy` ile gruplar. Sayımlar ve toplam veritabanında tek bir `GROUP BY` sorgusuyla hesaplanır. Ciro yalnızca **tamamlanan** randevuların, randevu anında kaydedilen ücretlerinden toplanır. Hiç randevusu olmayan hizmetler de raporda 0 ile görünür.
+
+```csharp
+var gruplar = await randevular
+    .GroupBy(r => r.HizmetId)
+    .Select(g => new
+    {
+        HizmetId   = g.Key,
+        Toplam     = g.Count(),
+        Tamamlanan = g.Count(r => r.Durum == RandevuDurumu.Tamamlandi),
+        Ciro       = g.Where(r => r.Durum == RandevuDurumu.Tamamlandi).Sum(r => r.Ucret)
+    })
+    .ToDictionaryAsync(x => x.HizmetId);
 ```
 
 **Neden DTO?**
@@ -389,6 +406,24 @@ HTTP/1.1 409 Conflict
 { "title": "Çakışma", "status": 409, "detail": "Seçilen saat uygun değil. Lütfen listeden boş bir saat seçin." }
 ```
 
+Ciro raporu (Admin token'ıyla):
+
+```http
+GET /api/raporlar/hizmetler?baslangic=2026-12-01&bitis=2026-12-31
+Authorization: Bearer eyJhbGciOiJIUzI1NiIs...
+```
+```json
+HTTP/1.1 200 OK
+
+{ "baslangic": "2026-12-01", "bitis": "2026-12-31", "toplamRandevu": 6, "toplamCiro": 750.00,
+  "hizmetler": [
+    { "hizmetId": 1, "hizmetAdi": "Muayene", "toplamRandevu": 5, "tamamlanan": 1, "bekleyenVeOnayli": 2, "iptalVeRet": 2, "ciro": 750.00 },
+    { "hizmetId": 2, "hizmetAdi": "Aşı", "toplamRandevu": 1, "tamamlanan": 0, "bekleyenVeOnayli": 1, "iptalVeRet": 0, "ciro": 0.0 },
+    ... ] }
+```
+
+Başlangıç bitişten sonraysa `400`, üye token'ıyla `403`, token olmadan `401` döner.
+
 ---
 
 ## MCP sunucusu
@@ -440,6 +475,16 @@ MCP (Model Context Protocol), Claude gibi bir yapay zekâ asistanının bir uygu
        }
      }
      ```
+   - **MCP Inspector** (test aracı, `npx @modelcontextprotocol/inspector`): *Add Servers* → Transport `streamable-http`, URL `http://localhost:5118/mcp`; sunucu kartının *Settings → Custom Headers* bölümüne `Authorization: Bearer TOKEN` eklenir.
+
+### MCP istemcisinden çağrı (MCP Inspector)
+
+Üye `deneme@ornek.example` token'ıyla bağlanıldı ve araçlar Inspector'dan çağrıldı.
+
+| `asi_takvimi(gun: 60)` — okuyan araç | `randevu_olustur(3, 1, 1, "2026-12-18", "10:30")` — veri yazan araç |
+|---|---|
+| ![asi_takvimi](docs/ekranlar/11-mcp-asi-takvimi.png) | ![randevu_olustur](docs/ekranlar/12-mcp-randevu-olustur.png) |
+| Pamuk'un gecikmiş ve yaklaşan aşı dozları döner. | Randevu "Bekliyor" durumunda oluşur. Bitiş saati hizmet süresinden (30 dk) hesaplanır. Randevuya 24 saatten az kaldığı için `iptalEdilebilir: false` gelir. |
 
 ### Örnek senaryo
 
