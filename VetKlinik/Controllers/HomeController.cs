@@ -3,16 +3,22 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VetKlinik.Data;
 using VetKlinik.Models;
+using VetKlinik.Servisler;
+using VetKlinik.ViewModels;
 
 namespace VetKlinik.Controllers;
 
-public class HomeController(ApplicationDbContext db) : Controller
+public class HomeController(ApplicationDbContext db, VeterinerServisi veterinerler) : Controller
 {
-    // Ana sayfadaki randevu formları için, hekimi olan hizmetler.
     public async Task<IActionResult> Index()
     {
-        var hizmetler = await db.Hizmetler.Where(h => h.Veterinerler.Any()).OrderBy(h => h.Ad).ToListAsync();
-        return View(hizmetler);
+        return View(new AnaSayfaViewModel
+        {
+            // Randevu formları için yalnızca hekimi olan hizmetler.
+            Hizmetler = await db.Hizmetler.Where(h => h.Veterinerler.Any()).OrderBy(h => h.Ad).ToListAsync(),
+            // Hekim kartları: REST API ve MCP'nin kullandığı aynı sorgu (uzmanlık ve hizmetleriyle birlikte).
+            Hekimler = await veterinerler.Ara().OrderBy(v => v.Ad).ThenBy(v => v.Soyad).ToListAsync()
+        });
     }
 
     public IActionResult Privacy()

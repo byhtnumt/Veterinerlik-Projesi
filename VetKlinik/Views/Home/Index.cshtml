@@ -1,6 +1,14 @@
-@model List<Hizmet>
+@model AnaSayfaViewModel
 @{
     ViewData["Title"] = "Ana sayfa";
+    // Hekimlerin kendi fotoğrafı tutulmadığı için kartlarda bu görseller sırayla dekor olarak kullanılır.
+    var kartGorselleri = new[]
+    {
+        (Src: "/img/yavru-kedi.jpg", Konum: "50% 50%"),
+        (Src: "/img/tasima-cantasi.jpg", Konum: "50% 40%"),
+        (Src: "/img/kedi-odul.jpg", Konum: "50% 50%"),
+        (Src: "/img/koruyucu-yaka-kucuk.jpg", Konum: "30% 40%")
+    };
     var bugun = Bicim.Bugun.ToString("yyyy-MM-dd");
     var sonGun = Bicim.Bugun.AddDays(RandevuServisi.EnFazlaGunSonra).ToString("yyyy-MM-dd");
     ViewData["HeroUstunde"] = true;
@@ -37,7 +45,7 @@
     <form class="hizli-randevu row g-3 align-items-end" method="get" asp-controller="Randevu" asp-action="Al" aria-label="Hızlı randevu">
       <div class="col-md-4"><label class="form-label" for="h-hizmet">Hizmet</label>
         <select class="form-select" id="h-hizmet" name="hizmetId">
-          @foreach (var h in Model) { <option value="@h.Id">@h.Ad</option> }
+          @foreach (var h in Model.Hizmetler) { <option value="@h.Id">@h.Ad</option> }
         </select></div>
       <div class="col-md-4"><label class="form-label" for="h-gun">Gün</label><input class="form-control" id="h-gun" name="gun" type="date" value="@bugun" min="@bugun" max="@sonGun"></div>
       <div class="col-md-4 d-grid"><button class="btn btn-turuncu" type="submit">Uygun saatleri gör</button></div>
@@ -130,10 +138,30 @@
         <p>Her hekimin uzmanlık alanı ve verebildiği hizmetler tanımlıdır. Randevu ekranında yalnızca seçtiğiniz hizmeti veren hekimler görünür.</p>
       </div>
       <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4 justify-content-center">
-        <div class="col"><div class="hekim-kart"><img src="~/img/yavru-kedi.jpg" alt="Muayene masasındaki tekir yavru kedi"><h3>Küçük hayvan</h3><div class="uzmanlik">UZMANLIK ALANI</div><p>Kedi ve köpek muayenesi, aşı takibi</p></div></div>
-        <div class="col"><div class="hekim-kart"><img src="~/img/tasima-cantasi.jpg" alt="Taşıma çantasından bakan üç yavru köpek" style="object-position: 50% 40%"><h3>Egzotik hayvan</h3><div class="uzmanlik">UZMANLIK ALANI</div><p>Tavşan, kuş ve sürüngenler</p></div></div>
-        <div class="col"><div class="hekim-kart"><img src="~/img/kedi-odul.jpg" alt="Tüpten ödül maması verilen beyaz ve krem renkli kedi"><h3>Dermatoloji</h3><div class="uzmanlik">UZMANLIK ALANI</div><p>Deri, tüy ve kulak sorunları</p></div></div>
-        <div class="col"><div class="hekim-kart"><img src="~/img/koruyucu-yaka-kucuk.jpg" alt="Koruyucu yaka takmış köpek" style="object-position: 30% 40%"><h3>Cerrahi</h3><div class="uzmanlik">UZMANLIK ALANI</div><p>Kısırlaştırma ve ameliyatlar</p></div></div>
+        @* Kartlar veritabanından gelir: admin yeni hekim ekleyince burada kendiliğinden görünür. *@
+        @if (Model.Hekimler.Count == 0)
+        {
+          <div class="col-12 text-center"><p class="mb-0">Hekim bilgileri yakında burada olacak.</p></div>
+        }
+        @for (var i = 0; i < Model.Hekimler.Count; i++)
+        {
+          var v = Model.Hekimler[i];
+          var g = kartGorselleri[i % kartGorselleri.Length];
+          var ilkHizmet = v.Hizmetler.OrderBy(h => h.Ad).FirstOrDefault();
+          <div class="col">
+            <div class="hekim-kart">
+              @* Görsel dekor: hekimin fotoğrafı değil, bu yüzden alt metni boş (ekran okuyucu atlar). *@
+              <img src="@g.Src" alt="" style="object-position: @g.Konum">
+              <h3>@v.TamAd</h3>
+              <div class="uzmanlik">@(v.Uzmanliklar.Count > 0 ? string.Join(" · ", v.Uzmanliklar.OrderBy(u => u.Ad).Select(u => u.Ad.ToUpper(Bicim.Turkce))) : "GENEL")</div>
+              @if (v.Hizmetler.Count > 0)
+              {
+                <p>@string.Join(", ", v.Hizmetler.OrderBy(h => h.Ad).Select(h => h.Ad))</p>
+                <a class="btn btn-turuncu btn-kucuk mt-3" asp-controller="Randevu" asp-action="Al" asp-route-veterinerId="@v.Id" asp-route-hizmetId="@ilkHizmet!.Id">Randevu al</a>
+              }
+            </div>
+          </div>
+        }
       </div>
     </div>
   </section>
@@ -206,7 +234,7 @@
           <div class="col-md-5">
             <label class="form-label" for="f-hizmet">Hizmet</label>
             <select class="form-select" id="f-hizmet" name="hizmetId">
-              @foreach (var h in Model) { <option value="@h.Id">@h.Ad · @h.SureDakika dk · @Bicim.TL(h.Ucret)</option> }
+              @foreach (var h in Model.Hizmetler) { <option value="@h.Id">@h.Ad · @h.SureDakika dk · @Bicim.TL(h.Ucret)</option> }
             </select>
           </div>
           <div class="col-md-4">
