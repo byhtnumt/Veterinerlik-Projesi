@@ -7,7 +7,7 @@ using VetKlinik.Yardimcilar;
 
 namespace VetKlinik.Areas.Admin.Controllers;
 
-// Klinik ayarları: ad, adres, açılış ve kapanış saati. Projede tek klinik (tek satır) olduğu için liste yok, yalnızca düzenleme var.
+// Klinik ayarları: ad, adres, telefon, açılış ve kapanış saati. Projede tek klinik (tek satır) olduğu için liste yok, yalnızca düzenleme var.
 // Açılış/kapanış saati boş randevu saatlerinin hesabında kullanılır (RandevuServisi.UygunSaatlerAsync):
 // hekimin çalışma saati ile kliniğin açık olduğu saatlerin kesişimine randevu verilir.
 public class KlinikController(ApplicationDbContext db) : AdminController
@@ -18,7 +18,7 @@ public class KlinikController(ApplicationDbContext db) : AdminController
     [HttpPost]
     [ValidateAntiForgeryToken]
     // Bind: yalnızca formdaki bu alanlar modele alınır (overposting koruması). Id formdan değil, veritabanından gelir.
-    public async Task<IActionResult> Index([Bind("Ad,Adres,AcilisSaati,KapanisSaati")] Klinik form)
+    public async Task<IActionResult> Index([Bind("Ad,Adres,Telefon,AcilisSaati,KapanisSaati")] Klinik form)
     {
         var klinik = await db.Klinikler.FirstAsync();
         // Kapanış > açılış kuralı modelin kendisinde (Klinik.Validate); bozuksa ModelState geçersizdir.
@@ -30,6 +30,7 @@ public class KlinikController(ApplicationDbContext db) : AdminController
 
         klinik.Ad = form.Ad.Trim();
         klinik.Adres = string.IsNullOrWhiteSpace(form.Adres) ? null : form.Adres.Trim();
+        klinik.Telefon = string.IsNullOrWhiteSpace(form.Telefon) ? null : form.Telefon.Trim();
         klinik.AcilisSaati = form.AcilisSaati;
         klinik.KapanisSaati = form.KapanisSaati;
         await db.SaveChangesAsync();

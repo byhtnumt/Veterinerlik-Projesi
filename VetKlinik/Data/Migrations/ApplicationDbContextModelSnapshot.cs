@@ -378,6 +378,10 @@ namespace VetKlinik.Data.Migrations
                     b.Property<TimeOnly>("KapanisSaati")
                         .HasColumnType("time without time zone");
 
+                    b.Property<string>("Telefon")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
                     b.HasKey("Id");
 
                     b.ToTable("Klinikler");

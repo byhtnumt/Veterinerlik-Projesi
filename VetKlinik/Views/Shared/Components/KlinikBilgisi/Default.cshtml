@@ -8,6 +8,11 @@
         {
             <div>@Model.Adres</div>
         }
+        @if (Model.Telefon is not null)
+        {
+            @* tel: bağlantısı telefonda dokununca aramayı başlatır; boşluklar numaradan çıkarılır. *@
+            <div>Telefon: <a href="tel:@Model.Telefon.Replace(" ", "")">@Model.Telefon</a></div>
+        }
         <div>Randevu saatleri: @Bicim.Saat(Model.AcilisSaati)–@Bicim.Saat(Model.KapanisSaati)</div>
     </div>
 }

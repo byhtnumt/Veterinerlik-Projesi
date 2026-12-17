@@ -23,6 +23,11 @@
             <textarea asp-for="Adres" class="form-control" rows="2"></textarea>
             <span asp-validation-for="Adres" class="text-danger small"></span>
         </div>
+        <div class="col-md-4">
+            <label asp-for="Telefon" class="form-label"></label>
+            <input asp-for="Telefon" class="form-control" type="tel" placeholder="0264 123 45 67" />
+            <span asp-validation-for="Telefon" class="text-danger small"></span>
+        </div>
         <div class="col-sm-6 col-md-4">
             <label asp-for="AcilisSaati" class="form-label"></label>
             <input asp-for="AcilisSaati" class="form-control" type="time" step="900" asp-format="{0:HH:mm}" />

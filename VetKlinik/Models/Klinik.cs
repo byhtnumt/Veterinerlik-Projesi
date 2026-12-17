@@ -15,6 +15,14 @@ public class Klinik : IValidatableObject
     [StringLength(250)]
     public string? Adres { get; set; }
 
+    // İsteğe bağlı. Sabit hat (0264 ...) ve cep (05xx ...) kabul edilir; aradaki boşluklar isteğe bağlı.
+    // Baştaki/sondaki boşluğa izin verilir (kopyala-yapıştır); controller kaydetmeden önce Trim yapar.
+    // Regex istemci tarafında da (jQuery Validation) çalışır; [Phone] hem çok gevşek hem de yalnızca sunucuda çalışır.
+    [StringLength(20, ErrorMessage = "Telefon en fazla 20 karakter olabilir.")]
+    [RegularExpression(@"^\s*0\d{3}\s?\d{3}\s?\d{2}\s?\d{2}\s*$", ErrorMessage = "Telefonu 0xxx xxx xx xx biçiminde yazın.")]
+    [Display(Name = "Telefon")]
+    public string? Telefon { get; set; }
+
     [Display(Name = "Açılış saati")]
     public TimeOnly AcilisSaati { get; set; }
 
