@@ -22,7 +22,7 @@ namespace VetKlinik.Mcp;
 // Kullanıcının Id'si token'dan okunur; araçlar REST API ile aynı servisleri kullanır, bu yüzden
 // asistan yalnızca bu üyenin hayvanlarını ve randevularını görebilir ve değiştirebilir.
 [McpServerToolType]
-public class VenpatiAraclari(
+public class UtaVetAraclari(
     IHttpContextAccessor http,
     EvcilHayvanServisi hayvanlar,
     AsiServisi asilar,

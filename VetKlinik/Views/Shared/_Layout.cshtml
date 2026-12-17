@@ -7,7 +7,7 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - Venpati Veteriner Kliniği</title>
+    <title>@ViewData["Title"] - UtaVet Veteriner Kliniği</title>
     <meta name="description" content="Kedi, köpek ve egzotik hayvanlar için hekim seçerek randevu alın; aşı karnesi ve muayene notları hesabınızda dursun." />
     <meta name="theme-color" content="#0a7d7f" />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='12' fill='%230fa3a3'/%3E%3Cg fill='%23fff'%3E%3Cellipse cx='20' cy='25' rx='8' ry='6.5'/%3E%3Ccircle cx='11' cy='17' r='3.2'/%3E%3Ccircle cx='16.5' cy='11.5' r='3.2'/%3E%3Ccircle cx='23.5' cy='11.5' r='3.2'/%3E%3Ccircle cx='29' cy='17' r='3.2'/%3E%3C/g%3E%3C/svg%3E" />
@@ -36,9 +36,9 @@
         <header class="site-ust @(heroUstunde ? "" : "site-ust--duz")">
             <div class="container">
                 <div class="text-center">
-                    <a class="logo-sekme" asp-area="" asp-controller="Home" asp-action="Index" aria-label="Venpati Veteriner Kliniği, ana sayfa">
+                    <a class="logo-sekme" asp-area="" asp-controller="Home" asp-action="Index" aria-label="UtaVet Veteriner Kliniği, ana sayfa">
                         <svg width="34" height="34" style="color:var(--vp-turuncu)" aria-hidden="true"><use href="#pati" /></svg>
-                        <span class="ad">VENPATİ</span>
+                        <span class="ad">UTAVET</span>
                         <span class="alt">VETERİNER KLİNİĞİ</span>
                     </a>
                 </div>
@@ -84,7 +84,7 @@
         <div class="container">
             <div class="row g-5">
                 <div class="col-lg-4">
-                    <div class="logo-alt d-flex align-items-center gap-2"><svg width="40" height="40" style="color:var(--vp-turuncu)" aria-hidden="true"><use href="#pati" /></svg>VENPATİ</div>
+                    <div class="logo-alt d-flex align-items-center gap-2"><svg width="40" height="40" style="color:var(--vp-turuncu)" aria-hidden="true"><use href="#pati" /></svg>UTAVET</div>
                     <p class="mt-3 mb-0">Veteriner randevusu ve hasta takibi. Bir Web Programlama dersi projesidir.</p>
                     @await Component.InvokeAsync("KlinikBilgisi")
                 </div>
@@ -109,7 +109,7 @@
                 </div>
             </div>
             <div class="alt-cizgi d-flex flex-wrap justify-content-between gap-2">
-                <span>&copy; @DateTime.Now.Year Venpati</span>
+                <span>&copy; @DateTime.Now.Year UtaVet</span>
                 <a asp-area="" asp-controller="Home" asp-action="Kaynaklar">Fotoğraflar: Wikimedia Commons</a>
             </div>
         </div>

@@ -80,12 +80,12 @@ builder.Services.AddAuthentication()
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddMcpServer(o =>
     {
-        o.ServerInfo = new Implementation { Name = "venpati", Title = "Venpati Veteriner Kliniği", Version = "1.0.0" };
-        o.ServerInstructions = "Venpati veteriner kliniğinin üye asistanı. Randevu almak için sırayla: hayvanlarim, " +
+        o.ServerInfo = new Implementation { Name = "utavet", Title = "UtaVet Veteriner Kliniği", Version = "1.0.0" };
+        o.ServerInstructions = "UtaVet veteriner kliniğinin üye asistanı. Randevu almak için sırayla: hayvanlarim, " +
                                "hekimler_ve_hizmetler, uygun_saatler, sonra kullanıcının onayıyla randevu_olustur. Saatler kliniğin yerel saatidir.";
     })
     .WithHttpTransport(o => o.Stateless = true)
-    .WithTools<VenpatiAraclari>(VenpatiAraclari.Json);
+    .WithTools<UtaVetAraclari>(UtaVetAraclari.Json);
 
 // /mcp yalnızca JWT'si geçerli Üye'ye açık; token yoksa 401, rolü uymuyorsa 403.
 builder.Services.AddAuthorizationBuilder()
@@ -100,7 +100,7 @@ builder.Services.AddSwaggerGen(c =>
 {
     c.SwaggerDoc("v1", new OpenApiInfo
     {
-        Title = "Venpati Veteriner Kliniği API",
+        Title = "UtaVet Veteriner Kliniği API",
         Version = "v1",
         Description = "Önce POST /api/hesap/token ile token alın, sağ üstteki Authorize düğmesine yapıştırın."
     });
@@ -191,7 +191,7 @@ if (app.Environment.IsDevelopment())
 {
     app.UseMigrationsEndPoint();
     app.UseSwagger();
-    app.UseSwaggerUI(o => o.DocumentTitle = "Venpati API");
+    app.UseSwaggerUI(o => o.DocumentTitle = "UtaVet API");
 }
 else
 {

@@ -1,4 +1,4 @@
-# Venpati — Veteriner Kliniği Randevu ve Hasta Takip Sistemi
+# UtaVet — Veteriner Kliniği Randevu ve Hasta Takip Sistemi
 
 | Öğrenci no | Ad Soyad | Ders grubu |
 |---|---|---|
@@ -8,7 +8,7 @@
 - **Ders:** Web Programlama, 2026-2027 Güz
 - **GitHub:** https://github.com/byhtnumt/Veterinerlik-Projesi
 
-Venpati, bir veteriner kliniğinin randevu ve hasta takibini yapan bir ASP.NET Core MVC uygulamasıdır.
+UtaVet, bir veteriner kliniğinin randevu ve hasta takibini yapan bir ASP.NET Core MVC uygulamasıdır.
 
 - **Üyeler** evcil hayvanlarını kaydeder, aşı karnelerini izler, hekim ve boş saat seçerek randevu alır.
 - **Veteriner hekimler** randevuları onaylar ya da reddeder, muayene sonrası not girer, hastalarının aşılarını işler.
@@ -148,7 +148,7 @@ VetKlinik/
 ├── Controllers/       MVC controller'ları (Hesap, EvcilHayvan, Randevu, Hasta, Hekim)
 │   └── Api/           REST API controller'ları
 ├── Areas/Admin/       Yönetim paneli (ayrı layout, [Authorize(Roles = "Admin")])
-├── Mcp/               MCP araçları (VenpatiAraclari.cs)
+├── Mcp/               MCP araçları (UtaVetAraclari.cs)
 ├── Dtos/              API'nin aldığı ve döndürdüğü veri biçimleri
 ├── ViewModels/        Formlara özel modeller
 ├── Views/             Razor görünümleri
@@ -439,7 +439,7 @@ MCP (Model Context Protocol), Claude gibi bir yapay zekâ asistanının bir uygu
 - **Yetki:** REST API'deki **JWT ile ve yalnızca Üye rolüyle** çalışır. Token yoksa 401, başka bir rol için 403 döner.
 - **Veri erişimi:** araçlar REST API ile aynı servisleri kullanır. Asistan yalnızca token sahibinin verisini görür ve değiştirebilir.
 
-### Araçlar (`Mcp/VenpatiAraclari.cs`)
+### Araçlar (`Mcp/UtaVetAraclari.cs`)
 
 | Araç | Açıklama | Veri yazar mı? |
 |---|---|---|
@@ -466,13 +466,13 @@ MCP (Model Context Protocol), Claude gibi bir yapay zekâ asistanının bir uygu
 3. Bağlantıyı kurun:
    - **Claude Code:**
      ```bash
-     claude mcp add --transport http venpati http://localhost:5118/mcp --header "Authorization: Bearer TOKEN"
+     claude mcp add --transport http utavet http://localhost:5118/mcp --header "Authorization: Bearer TOKEN"
      ```
    - **Claude Desktop** (`claude_desktop_config.json`):
      ```json
      {
        "mcpServers": {
-         "venpati": {
+         "utavet": {
            "command": "npx",
            "args": ["mcp-remote", "http://localhost:5118/mcp", "--header", "Authorization:${AUTH}"],
            "env": { "AUTH": "Bearer TOKEN" }

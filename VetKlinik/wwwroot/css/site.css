@@ -1,4 +1,4 @@
-/* Venpati teması: Bootstrap 5 üstüne. Renkler ve şekiller tek yerde, CSS değişkenleriyle. */
+/* UtaVet teması: Bootstrap 5 üstüne. Renkler ve şekiller tek yerde, CSS değişkenleriyle. */
 :root {
   --vp-turkuaz: #0fa3a3;
   --vp-turkuaz-koyu: #0a7d7f;
@@ -88,7 +88,7 @@ h1, h2, h3, .baslik { font-family: "Baloo 2", "Nunito", sans-serif; font-weight:
 .bolum-baslik .cizgi::before, .bolum-baslik .cizgi::after { content: ""; height: 3px; width: 70px; background: var(--vp-turkuaz); border-radius: 3px; opacity: .35; }
 .bolum-baslik p { color: var(--vp-gri); max-width: 56ch; margin: 1rem auto 0; font-size: 1.1rem; }
 
-/* Neden Venpati: altıgen fotoğraf */
+/* Neden UtaVet: altıgen fotoğraf */
 .neden h2 { font-size: clamp(2rem, 4vw, 3.2rem); color: var(--vp-turkuaz-koyu); line-height: 1.05; }
 .neden h2 .vurgu { color: var(--vp-turuncu); font-size: 1.25em; }
 .neden h2 .soru { color: var(--vp-turkuaz); font-size: 1.6em; line-height: 0; vertical-align: -.1em; }

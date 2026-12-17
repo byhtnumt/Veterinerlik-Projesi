@@ -99,7 +99,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
         builder.Entity<Klinik>().HasData(new Klinik
         {
             Id = 1,
-            Ad = "Venpati Veteriner Kliniği",
+            Ad = "UtaVet Veteriner Kliniği",
             AcilisSaati = new TimeOnly(9, 0),
             KapanisSaati = new TimeOnly(19, 0)
         });
