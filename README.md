@@ -64,20 +64,24 @@ Aynı iş kuralları bir **REST API** ve yapay zekâ asistanlarının kullanabil
 | Rol | Yapabildikleri |
 |---|---|
 | **Ziyaretçi** | Hizmetleri ve hekimleri görür, üye olur. |
-| **Üye** | Evcil hayvan ekler, düzenler ve siler (fotoğraflı). Aşı karnesini görür. Randevu alır ve iptal eder. Hekim notunu ve ret nedenini görür. |
+| **Üye** | Evcil hayvan ekler, düzenler ve siler (fotoğraflı). Aşı karnesini görür. Randevu alır, hekimini, gününü ya da saatini değiştirir ve iptal eder. Hekim notunu ve ret nedenini görür. |
 | **Veteriner** | Günlük ajandasını görür. Bekleyen randevularını onaylar ya da reddeder (isteğe bağlı nedenle). Saati gelen muayeneyi notla tamamlar. Hastalarının aşı kayıtlarını ekler, düzenler ve siler. |
-| **Admin** | Panelde özet sayılar görür. Hizmet ve uzmanlık alanı CRUD işlemleri yapar. Hekim CRUD işlemlerini giriş hesabı, uzmanlıklar, hizmetler ve haftalık çalışma planıyla birlikte tek formda yapar. Tüm randevuları hekime, duruma ve tarihe göre filtreler; onaylar ya da reddeder. Tüm hastaları ve aşıları yönetir. |
+| **Admin** | Panelde özet sayılar görür. Hizmet ve uzmanlık alanı CRUD işlemleri yapar. Hekim CRUD işlemlerini giriş hesabı, uzmanlıklar, hizmetler ve haftalık çalışma planıyla birlikte tek formda yapar. Tüm randevuları hekime, duruma ve tarihe göre filtreler; onaylar, reddeder, hekimini ve saatini değiştirir, siler. Klinik ayarlarında adı, adresi ve açılış/kapanış saatlerini düzenler. Tüm hastaları ve aşıları yönetir. |
 
 ### Randevu kuralları
 
 Kurallar `Servisler/RandevuServisi.cs` dosyasında, tek bir yerde yazılıdır:
 
-- **Boş saatler** 15 dakikada bir hesaplanır. Hekimin o günkü çalışma saatleri ile kliniğin açık olduğu saatlerin kesişimine bakılır. Hizmetin süresi bu aralığa sığmalıdır.
+- **Boş saatler** 15 dakikada bir hesaplanır. Hekimin o günkü çalışma saatleri ile kliniğin açık olduğu saatlerin kesişimine bakılır. Hizmetin süresi bu aralığa sığmalıdır. Kliniğin saatlerini admin **Klinik ayarları** sayfasından değiştirir. Yeni saatlerin dışında kalan aktif randevular iptal edilmez; admin bunlar için uyarılır.
 - **Çakışma kontrolü:** iki zaman aralığı `a1 < b2 && b1 < a2` ise çakışır. Bekleyen ve onaylanmış randevular saati doldurur. Reddedilen ya da iptal edilen randevu saati boşaltır.
 - **Aynı hayvan** aynı saatlerde iki farklı hekimde randevu alamaz.
 - **Zaman sınırları:** randevu en fazla 30 gün sonrasına alınabilir; geçmiş bir saate alınamaz.
 - **Eşzamanlılık:** randevu oluşturma *Serializable* bir veritabanı işlemiyle yapılır. Aynı saate aynı anda gelen iki istekten yalnızca biri kaydedilir; diğerine "bu saat az önce doldu" mesajı döner. Bu, 6 paralel istekle test edildi: çift kayıt oluşmadı.
 - **İptal:** üye, bekleyen ya da onaylanmış randevusunu en geç 24 saat önce iptal edebilir.
+- **Değiştirme:** hekim, gün ve saat değiştirilebilir; hizmet değişmez. Yeni saat, oluşturmadaki aynı kontrollerden geçer. Randevunun kendi eski saati "dolu" sayılmaz, bu yüzden randevu 15 dakika kaydırılabilir.
+  - Üye: kendi randevusunu, iptaldeki gibi en geç 24 saat önce değiştirir. Randevu yeniden **Bekliyor** durumuna geçer ve hekim yeni saati onaylar.
+  - Admin: saati gelmemiş her bekleyen ya da onaylı randevuyu değiştirir; durum korunur.
+- **Silme:** yalnızca admin silebilir. **Tamamlanmış** randevu silinemez, çünkü muayene notu hayvanın tıbbi geçmişinin parçasıdır.
 - **Ücret ve süre** randevu anında randevuya kopyalanır. Hizmetin fiyatı sonradan değişse de eski randevular etkilenmez.
 
 ```mermaid
@@ -88,6 +92,7 @@ stateDiagram-v2
     Onaylandi --> Reddedildi: Hekim/Admin reddeder
     Bekliyor --> IptalEdildi: Üye iptal eder (≥ 24 saat önce)
     Onaylandi --> IptalEdildi: Üye iptal eder (≥ 24 saat önce)
+    Onaylandi --> Bekliyor: Üye saati değiştirir (≥ 24 saat önce)
     Onaylandi --> Tamamlandi: Saati gelince hekim muayene notunu girer
 ```
 

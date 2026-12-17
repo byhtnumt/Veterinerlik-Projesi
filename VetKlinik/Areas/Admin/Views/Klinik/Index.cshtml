@@ -1,0 +1,59 @@
+@model Klinik
+@{
+    ViewData["Title"] = "Klinik ayarları";
+}
+<div class="panel-baslik">
+    <h1>Klinik ayarları</h1>
+</div>
+<p class="text-secondary">
+    Açılış ve kapanış saati randevu saatlerini sınırlar: hekim daha uzun çalışsa bile randevu yalnızca klinik açıkken verilir.
+    Bilgiler sitenin alt bölümünde de görünür.
+</p>
+
+<form class="panel-kart" id="klinikForm" asp-action="Index" method="post" novalidate>
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+    <div class="row g-3">
+        <div class="col-md-8">
+            <label asp-for="Ad" class="form-label"></label>
+            <input asp-for="Ad" class="form-control" />
+            <span asp-validation-for="Ad" class="text-danger small"></span>
+        </div>
+        <div class="col-md-12">
+            <label asp-for="Adres" class="form-label"></label>
+            <textarea asp-for="Adres" class="form-control" rows="2"></textarea>
+            <span asp-validation-for="Adres" class="text-danger small"></span>
+        </div>
+        <div class="col-sm-6 col-md-4">
+            <label asp-for="AcilisSaati" class="form-label"></label>
+            <input asp-for="AcilisSaati" class="form-control" type="time" step="900" asp-format="{0:HH:mm}" />
+            <span asp-validation-for="AcilisSaati" class="text-danger small"></span>
+        </div>
+        <div class="col-sm-6 col-md-4">
+            <label asp-for="KapanisSaati" class="form-label"></label>
+            <input asp-for="KapanisSaati" class="form-control" type="time" step="900" asp-format="{0:HH:mm}" />
+            <span asp-validation-for="KapanisSaati" class="text-danger small" id="kapanisHata"></span>
+        </div>
+    </div>
+    <div class="d-flex gap-2 mt-4">
+        <button type="submit" class="btn btn-turuncu">Kaydet</button>
+        <a class="btn btn-beyaz" asp-controller="Panel" asp-action="Index">Vazgeç</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // İstemci tarafı: "kapanış açılıştan sonra" kuralı (sunucuda Klinik.Validate ile aynısı).
+        // "HH:mm" metinleri aynı uzunlukta olduğu için metin olarak karşılaştırılabilir ("09:00" < "19:00").
+        $(function () {
+            $('#klinikForm').on('submit', function (e) {
+                var acilis = $('#AcilisSaati').val(), kapanis = $('#KapanisSaati').val();
+                if (acilis && kapanis && kapanis <= acilis) {
+                    e.preventDefault();
+                    $('#kapanisHata').text('Kapanış saati açılış saatinden sonra olmalıdır.');
+                }
+            });
+            $('#AcilisSaati, #KapanisSaati').on('change', function () { $('#kapanisHata').text(''); });
+        });
+    </script>
+}

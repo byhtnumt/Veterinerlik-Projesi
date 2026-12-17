@@ -1,0 +1,13 @@
+@model Klinik?
+@* Klinik ayarları (Admin > Klinik ayarları) değişince burası da değişir. *@
+@if (Model is not null)
+{
+    <div class="mt-3">
+        <b>@Model.Ad</b>
+        @if (Model.Adres is not null)
+        {
+            <div>@Model.Adres</div>
+        }
+        <div>Randevu saatleri: @Bicim.Saat(Model.AcilisSaati)–@Bicim.Saat(Model.KapanisSaati)</div>
+    </div>
+}
