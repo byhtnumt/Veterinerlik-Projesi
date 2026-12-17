@@ -134,6 +134,7 @@ Her aşı kaydının sonraki doz tarihine göre bir durumu vardır:
 | Arayüz | Bootstrap 5, jQuery, jQuery Validation, Razor görünümleri |
 | API belgesi | Swashbuckle (Swagger UI) |
 | Yapay zekâ entegrasyonu | `ModelContextProtocol.AspNetCore` 2.4.1 (Streamable HTTP) |
+| Birim testleri | xUnit (`VetKlinik.Tests` projesi) |
 
 ---
 
@@ -528,6 +529,23 @@ dotnet run --project VetKlinik
 ```
 
 İsterseniz migration'ları elle de uygulayabilirsiniz: `dotnet tool restore`, ardından `dotnet ef database update --project VetKlinik`.
+
+### Birim testleri
+
+`VetKlinik.Tests` projesi (xUnit) `RandevuServisi`'ndeki randevu kurallarını sınar. Bu testler veritabanı gerektirmez.
+
+```bash
+dotnet test VetKlinik.Tests
+```
+
+| Kural | Sınanan durumlar |
+|---|---|
+| `Cakisir` | Kısmen üst üste, iç içe, aynı aralık → çakışır; uç uca (10:00–10:30 ile 10:30–11:00) ve aralıklı → çakışmaz |
+| `IptalEdilebilir`, `UyeDegistirebilir` | Bekleyen/onaylı ve 24 saatten fazla kalmış → evet; 24 saatten az kalmış ya da reddedilmiş/tamamlanmış/iptal edilmiş → hayır |
+| `AdminDegistirebilir` | Admin için 24 saat sınırı yok; saati geçmiş ya da reddedilmiş randevu değiştirilemez |
+| `Silinebilir` | Muayene notlu (tamamlanmış) randevu silinemez |
+| `Tamamlanabilir` | Yalnızca onaylı ve saati gelmiş randevu |
+| `YaklasanMi` | 24 saat içindeki onaylı randevu; iptal edilebilir randevuyla hiçbir zaman aynı anda doğru olmaz |
 
 ### İlk giriş
 
