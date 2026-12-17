@@ -89,6 +89,90 @@ public class HesapController(UserManager<Kullanici> userManager, SignInManager<K
         return RedirectToAction("Index", "Home");
     }
 
+    // ---- Profil (yalnızca Üye) ----
+    // Kullanıcı her zaman oturumdan bulunur (GetUserAsync(User)); adreste ya da formda kullanıcı id'si yoktur,
+    // bu yüzden kimse başkasının profilini açamaz veya değiştiremez.
+    // Admin ve hekim bu sayfayı kullanmaz: admin şifresi ödev gereği sabit, hekim bilgisini admin yönetir.
+
+    [HttpGet]
+    [Authorize(Roles = Roller.Uye)]
+    public async Task<IActionResult> Profil()
+    {
+        var kullanici = await userManager.GetUserAsync(User);
+        if (kullanici is null)
+            return Challenge();
+
+        return View(new ProfilViewModel
+        {
+            Email = kullanici.Email ?? string.Empty,
+            Bilgi = new ProfilBilgiFormu { Ad = kullanici.Ad, Soyad = kullanici.Soyad, Telefon = kullanici.PhoneNumber ?? string.Empty }
+        });
+    }
+
+    [HttpPost]
+    [Authorize(Roles = Roller.Uye)]
+    [ValidateAntiForgeryToken]
+    // Prefix: formdaki alan adları "Bilgi.Ad" gibidir (sayfa modelindeki özellik adı).
+    public async Task<IActionResult> Profil([Bind(Prefix = nameof(ProfilViewModel.Bilgi))] ProfilBilgiFormu form)
+    {
+        var kullanici = await userManager.GetUserAsync(User);
+        if (kullanici is null)
+            return Challenge();
+
+        if (!ModelState.IsValid)
+            return View(new ProfilViewModel { Email = kullanici.Email ?? string.Empty, Bilgi = form });
+
+        kullanici.Ad = form.Ad.Trim();
+        kullanici.Soyad = form.Soyad.Trim();
+        kullanici.PhoneNumber = form.Telefon.Replace(" ", "");   // kayıttaki gibi boşluksuz saklanır
+        var sonuc = await userManager.UpdateAsync(kullanici);
+        if (!sonuc.Succeeded)
+        {
+            foreach (var hata in sonuc.Errors)
+                ModelState.AddModelError(string.Empty, hata.Description);
+            return View(new ProfilViewModel { Email = kullanici.Email ?? string.Empty, Bilgi = form });
+        }
+
+        TempData["Bilgi"] = "Profil bilgileriniz güncellendi.";
+        return RedirectToAction(nameof(Profil));
+    }
+
+    [HttpPost]
+    [Authorize(Roles = Roller.Uye)]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> SifreDegistir([Bind(Prefix = nameof(ProfilViewModel.Sifre))] SifreDegistirFormu form)
+    {
+        var kullanici = await userManager.GetUserAsync(User);
+        if (kullanici is null)
+            return Challenge();
+
+        // Hata olursa sayfa yeniden gösterilir; üstteki bilgi formu veritabanındaki değerlerle doldurulur.
+        ProfilViewModel Sayfa() => new()
+        {
+            Email = kullanici.Email ?? string.Empty,
+            Bilgi = new ProfilBilgiFormu { Ad = kullanici.Ad, Soyad = kullanici.Soyad, Telefon = kullanici.PhoneNumber ?? string.Empty }
+        };
+
+        if (!ModelState.IsValid)
+            return View(nameof(Profil), Sayfa());
+
+        // Identity mevcut şifreyi doğrular, yeni şifreyi özetler (hash) ve güvenlik damgasını yeniler.
+        var sonuc = await userManager.ChangePasswordAsync(kullanici, form.MevcutSifre, form.YeniSifre);
+        if (!sonuc.Succeeded)
+        {
+            foreach (var hata in sonuc.Errors)
+                ModelState.AddModelError(
+                    hata.Code == "PasswordMismatch" ? $"{nameof(ProfilViewModel.Sifre)}.{nameof(SifreDegistirFormu.MevcutSifre)}" : string.Empty,
+                    hata.Code == "PasswordMismatch" ? "Mevcut şifre hatalı." : hata.Description);
+            return View(nameof(Profil), Sayfa());
+        }
+
+        // Güvenlik damgası değiştiği için çerez yenilenir; yoksa kullanıcı bir süre sonra oturumdan atılırdı.
+        await signInManager.RefreshSignInAsync(kullanici);
+        TempData["Bilgi"] = "Şifreniz değiştirildi.";
+        return RedirectToAction(nameof(Profil));
+    }
+
     // Giriş yapmış ama yetkisi olmayan bir sayfayı açmaya çalışan kullanıcı buraya gelir (403).
     [HttpGet]
     public IActionResult ErisimEngellendi()
