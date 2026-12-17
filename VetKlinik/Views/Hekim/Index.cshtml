@@ -49,6 +49,34 @@
                 }
             </section>
         }
+
+        @* Haftalık çalışma saatleri: salt okunur; saatleri admin, Veterinerler sayfasından değiştirir. *@
+        <section class="panel-kart mt-4" aria-labelledby="saatler-h">
+            <h2 class="h4" id="saatler-h" style="color:var(--vp-turkuaz-koyu)">Haftalık çalışma saatlerim</h2>
+            <table class="table vp-tablo">
+                <tbody>
+                    @foreach (var haftaGunu in Bicim.Hafta)
+                    {
+                        var calisma = Model.Hekim.CalismaSaatleri.FirstOrDefault(s => s.Gun == haftaGunu);
+                        <tr class="@(calisma is null ? "text-secondary" : "")">
+                            <td class="@(haftaGunu == bugun.DayOfWeek ? "fw-bold" : "")">
+                                @Bicim.GunAdi(haftaGunu)
+                                @if (haftaGunu == bugun.DayOfWeek)
+                                {
+                                    <span class="etiket etiket-yaklasan ms-1">Bugün</span>
+                                }
+                            </td>
+                            <td class="text-end">@(calisma is null ? "Çalışmıyor" : $"{Bicim.Saat(calisma.Baslangic)}–{Bicim.Saat(calisma.Bitis)}")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            @* Randevu saatleri hekim saati ile klinik saatinin kesişimidir (RandevuServisi.UygunSaatlerAsync). *@
+            <p class="small text-secondary mt-3 mb-0">
+                Randevular yalnızca kliniğin açık olduğu @Bicim.Saat(Model.Klinik.AcilisSaati)–@Bicim.Saat(Model.Klinik.KapanisSaati)
+                saatleri içinde verilir. Saatlerinizin değişmesi için yöneticiye başvurun.
+            </p>
+        </section>
     </div>
 
     <div class="col-lg-7">

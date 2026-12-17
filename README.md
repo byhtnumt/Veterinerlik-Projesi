@@ -65,7 +65,7 @@ Aynı iş kuralları bir **REST API** ve yapay zekâ asistanlarının kullanabil
 |---|---|
 | **Ziyaretçi** | Hizmetleri ve hekimleri görür, üye olur. |
 | **Üye** | Evcil hayvan ekler, düzenler ve siler (fotoğraflı). Aşı karnesini görür. Randevu alır, hekimini, gününü ya da saatini değiştirir ve iptal eder. Hekim notunu ve ret nedenini görür. Profilim sayfasında adını, soyadını ve telefonunu günceller; mevcut şifresini girerek şifresini değiştirir. |
-| **Veteriner** | Günlük ajandasını görür. Bekleyen randevularını onaylar ya da reddeder (isteğe bağlı nedenle). Saati gelen muayeneyi notla tamamlar. Hastalarının aşı kayıtlarını ekler, düzenler ve siler. |
+| **Veteriner** | Günlük ajandasını ve haftalık çalışma saatlerini görür (saatleri admin belirler). Bekleyen randevularını onaylar ya da reddeder (isteğe bağlı nedenle). Saati gelen muayeneyi notla tamamlar. Hastalarının aşı kayıtlarını ekler, düzenler ve siler. |
 | **Admin** | Panelde özet sayılar görür. Hizmet ve uzmanlık alanı CRUD işlemleri yapar. Hekim CRUD işlemlerini giriş hesabı, uzmanlıklar, hizmetler ve haftalık çalışma planıyla birlikte tek formda yapar. Tüm randevuları hekime, duruma ve tarihe göre filtreler; onaylar, reddeder, hekimini ve saatini değiştirir, siler. Klinik ayarlarında adı, adresi, telefonu ve açılış/kapanış saatlerini düzenler. Ciro raporunda hizmetlere göre randevu sayılarını ve ciroyu tarih aralığına göre görür. Tüm hastaları ve aşıları yönetir. |
 
 ### Randevu kuralları

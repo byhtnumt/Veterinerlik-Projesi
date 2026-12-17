@@ -39,6 +39,7 @@ public class HekimController(ApplicationDbContext db, UserManager<Kullanici> use
             Hekim = hekim,
             Gun = secilenGun,
             GununCalismasi = hekim.CalismaSaatleri.FirstOrDefault(c => c.Gun == secilenGun.DayOfWeek),
+            Klinik = await db.Klinikler.FirstAsync(),
             Bekleyenler = await benimkiler
                 .Where(r => r.Durum == RandevuDurumu.Bekliyor && r.BaslangicZamani > simdi)
                 .OrderBy(r => r.BaslangicZamani).ToListAsync(),
