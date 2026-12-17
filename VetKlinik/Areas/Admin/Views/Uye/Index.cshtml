@@ -1,0 +1,48 @@
+@model UyeListesiViewModel
+@{
+    ViewData["Title"] = "Üyeler";
+}
+<div class="panel-baslik">
+    <h1>Üyeler</h1>
+</div>
+
+@* GET formu: arama adres çubuğunda durur; sayfa yenilenince ya da paylaşılınca kaybolmaz. *@
+<form class="panel-kart mb-4 row g-3 align-items-end" method="get" asp-action="Index" role="search">
+    <div class="col-md-9">
+        <label class="form-label" for="f-ara">Ad, soyad veya e-posta</label>
+        <input class="form-control" id="f-ara" name="ara" type="search" value="@Model.Ara" maxlength="100" placeholder="örnek: yılmaz" />
+    </div>
+    <div class="col-md-3 d-flex gap-2">
+        <button class="btn btn-turkuaz flex-grow-1" type="submit">Ara</button>
+        <a class="btn btn-beyaz" asp-action="Index" title="Aramayı temizle">×</a>
+    </div>
+</form>
+
+<div class="panel-kart">
+    <p class="small text-secondary">
+        @(Model.Ara is null ? $"Toplam {Model.ToplamUye} üye" : $"{Model.ToplamUye} üyeden {Model.Uyeler.Count} tanesi aramaya uyuyor")
+    </p>
+    @if (Model.Uyeler.Count == 0)
+    {
+        <p class="mb-0">@(Model.Ara is null ? "Henüz kayıtlı üye yok." : "Aramaya uyan üye yok.")</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table vp-tablo">
+                <thead><tr><th>Üye</th><th>Telefon</th><th class="text-end">Hayvan</th><th class="text-end">Randevu</th></tr></thead>
+                <tbody>
+                    @foreach (var u in Model.Uyeler)
+                    {
+                        <tr>
+                            <td><b>@u.TamAd</b><div class="small text-secondary">@u.Email</div></td>
+                            <td class="text-nowrap">@(u.Telefon ?? "—")</td>
+                            <td class="text-end">@u.HayvanSayisi</td>
+                            <td class="text-end">@u.RandevuSayisi</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
