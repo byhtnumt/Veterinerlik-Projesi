@@ -67,7 +67,22 @@
                             <td>@r.Veteriner!.TamAd</td>
                             <td>@r.Hizmet!.Ad<div class="small text-secondary">@Bicim.TL(r.Ucret)</div></td>
                             <td><partial name="_RandevuDurumu" model="r.Durum" />@if (r.RetNedeni is not null) { <div class="small text-secondary mt-1">@r.RetNedeni</div> }</td>
-                            <td class="islemler"><partial name="_RandevuIslemleri" model="r" view-data="ViewData" /></td>
+                            <td class="islemler">
+                                <partial name="_RandevuIslemleri" model="r" view-data="ViewData" />
+                                @* Değiştir ve Sil yalnızca adminde; hekim panelindeki ortak düğmelere eklenmedi. *@
+                                <div class="d-flex flex-wrap gap-2 justify-content-end mt-2">
+                                    @if (RandevuServisi.AdminDegistirebilir(r))
+                                    {
+                                        <a class="btn btn-beyaz btn-kucuk" asp-action="Degistir" asp-route-id="@r.Id" asp-route-donus="@ViewData["DonusUrl"]">Değiştir</a>
+                                    }
+                                    @if (RandevuServisi.Silinebilir(r))
+                                    {
+                                        <button type="button" class="btn btn-outline-danger btn-kucuk" data-bs-toggle="modal" data-bs-target="#silModal"
+                                                data-url="@Url.Action("Sil", new { id = r.Id, donus = ViewData["DonusUrl"] })"
+                                                data-ad="@r.EvcilHayvan!.Ad · @r.BaslangicZamani.ToString("d MMMM HH:mm", Bicim.Turkce) randevusu">Sil</button>
+                                    }
+                                </div>
+                            </td>
                         </tr>
                     }
                 </tbody>

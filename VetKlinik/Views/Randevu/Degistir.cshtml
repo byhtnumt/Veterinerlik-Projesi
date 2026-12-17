@@ -1,0 +1,21 @@
+@model RandevuDegistirViewModel
+@{
+    ViewData["Title"] = "Randevuyu değiştir";
+}
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <div class="panel-baslik">
+            <h1>Randevuyu değiştir</h1>
+        </div>
+        <p class="text-secondary">
+            Hekimi, günü ya da saati değiştirebilirsiniz. Değişiklikten sonra randevunuz yeniden <b>"Bekliyor"</b> durumuna geçer ve hekim yeni saati onaylar.
+            Başka bir hizmet için randevuyu iptal edip yenisini alın.
+        </p>
+        <partial name="_RandevuDegistirFormu" model="Model" />
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/randevu.js" asp-append-version="true"></script>
+}

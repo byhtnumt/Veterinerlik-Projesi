@@ -71,6 +71,57 @@ public class RandevuController(ApplicationDbContext db, UserManager<Kullanici> u
         return RedirectToAction(nameof(Index));
     }
 
+    // ---- Randevuyu değiştirme (hekim, gün, saat) ----
+    // Başkasının randevu id'si yazılırsa servis null döner -> 404 (adres çubuğundan id değiştirmek işe yaramaz).
+    [HttpGet]
+    public async Task<IActionResult> Degistir(int id)
+    {
+        var randevu = await randevular.DegistirilecekRandevuAsync(id, KullaniciId);
+        if (randevu is null)
+            return NotFound();
+        if (!RandevuServisi.UyeDegistirebilir(randevu))
+        {
+            TempData["Hata"] = $"Bu randevu değiştirilemez: randevuya {RandevuServisi.IptalSinirSaat} saatten az kaldı ya da randevu artık aktif değil.";
+            return RedirectToAction(nameof(Index));
+        }
+        return DegistirSayfasi(new RandevuDegistirViewModel
+        {
+            Id = id,
+            VeterinerId = randevu.VeterinerId,
+            Gun = DateOnly.FromDateTime(randevu.BaslangicZamani),
+            Randevu = randevu
+        });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Degistir(int id, RandevuDegistirViewModel model)
+    {
+        var randevu = await randevular.DegistirilecekRandevuAsync(id, KullaniciId);
+        if (randevu is null)
+            return NotFound();
+
+        if (ModelState.IsValid)
+        {
+            var baslangic = model.Gun!.Value.ToDateTime(model.Saat!.Value);
+            var sonuc = await randevular.DegistirAsync(id, KullaniciId, model.VeterinerId!.Value, baslangic);
+            if (sonuc.Basarili)
+            {
+                TempData["Bilgi"] = $"Randevunuz {Bicim.Tarih(model.Gun.Value)} {Bicim.Saat(model.Saat.Value)} olarak değiştirildi. Hekim yeni saati onaylayana kadar \"Bekliyor\" durumunda.";
+                return RedirectToAction(nameof(Index));
+            }
+            ModelState.AddModelError(string.Empty, sonuc.Hata!);
+        }
+        model.Randevu = randevu;
+        return DegistirSayfasi(model);
+    }
+
+    private ViewResult DegistirSayfasi(RandevuDegistirViewModel model)
+    {
+        ViewData["GeriUrl"] = Url.Action(nameof(Index));
+        return View("Degistir", model);
+    }
+
     // ---- jQuery'nin çağırdığı JSON uç noktaları (sayfa yenilenmeden listeleri doldurur) ----
 
     // Seçilen hizmeti veren hekimler.
@@ -89,10 +140,13 @@ public class RandevuController(ApplicationDbContext db, UserManager<Kullanici> u
     }
 
     // Seçilen hekim, hizmet ve gün için boş saatler: ["09:00", "09:15", ...]
+    // haricRandevuId (değiştirme sayfası): yalnızca bu üyenin kendi randevusuysa dikkate alınır.
     [HttpGet]
-    public async Task<IActionResult> Saatler(int veterinerId, int hizmetId, DateOnly gun)
+    public async Task<IActionResult> Saatler(int veterinerId, int hizmetId, DateOnly gun, int? haricRandevuId)
     {
-        var saatler = await randevular.UygunSaatlerAsync(veterinerId, hizmetId, gun);
+        if (haricRandevuId is not null && !await randevular.UyeninRandevulari(KullaniciId).AnyAsync(r => r.Id == haricRandevuId))
+            haricRandevuId = null;
+        var saatler = await randevular.UygunSaatlerAsync(veterinerId, hizmetId, gun, haricRandevuId);
         return Json(saatler.Select(Bicim.Saat));
     }
 

@@ -17,8 +17,10 @@ public class RandevuServisi(ApplicationDbContext db)
     public static DateTime Simdi => DateTime.Now;
 
     // Saati dolu sayılan randevular: bekleyen ve onaylanan. Reddedilen ve iptal edilen saati boşaltır.
-    private IQueryable<Randevu> SaatiDoluRandevular() =>
-        db.Randevular.Where(r => r.Durum == RandevuDurumu.Bekliyor || r.Durum == RandevuDurumu.Onaylandi);
+    // haricRandevuId: düzenlenen randevunun kendisi sayılmaz; yoksa randevu kendi eski saatiyle çakışırdı.
+    private IQueryable<Randevu> SaatiDoluRandevular(int? haricRandevuId = null) =>
+        db.Randevular.Where(r => (r.Durum == RandevuDurumu.Bekliyor || r.Durum == RandevuDurumu.Onaylandi)
+                              && (haricRandevuId == null || r.Id != haricRandevuId));
 
     // İki aralık [a1, a2) ve [b1, b2) çakışır mı? Biri diğeri bitmeden başlıyorsa çakışır.
     // Örnek: 10:00-10:30 ile 10:15-11:15 çakışır; 10:00-10:30 ile 10:30-11:00 çakışmaz (uç uca).
@@ -40,7 +42,7 @@ public class RandevuServisi(ApplicationDbContext db)
         return IslemSonucu<UygunSaatler>.Tamamlandi(new UygunSaatler(hizmet.SureDakika, saatler));
     }
 
-    public async Task<List<TimeOnly>> UygunSaatlerAsync(int veterinerId, int hizmetId, DateOnly gun)
+    public async Task<List<TimeOnly>> UygunSaatlerAsync(int veterinerId, int hizmetId, DateOnly gun, int? haricRandevuId = null)
     {
         var bugun = DateOnly.FromDateTime(Simdi);
         if (gun < bugun || gun > bugun.AddDays(EnFazlaGunSonra))
@@ -66,7 +68,7 @@ public class RandevuServisi(ApplicationDbContext db)
         // O gün hekimin dolu aralıkları (tek sorguyla, sonra bellekte karşılaştırılır).
         var gunBasi = gun.ToDateTime(TimeOnly.MinValue);
         var gunSonu = gunBasi.AddDays(1);
-        var dolu = await SaatiDoluRandevular()
+        var dolu = await SaatiDoluRandevular(haricRandevuId)
             .Where(r => r.VeterinerId == veterinerId && r.BaslangicZamani < gunSonu && r.BitisZamani > gunBasi)
             .Select(r => new { r.BaslangicZamani, r.BitisZamani })
             .ToListAsync();
@@ -157,6 +159,85 @@ public class RandevuServisi(ApplicationDbContext db)
             return IslemSonucu.Cakisma($"Bu randevu iptal edilemez: yalnızca bekleyen veya onaylanmış randevular, en geç {IptalSinirSaat} saat önce iptal edilebilir.");
 
         randevu.Durum = RandevuDurumu.IptalEdildi;
+        await db.SaveChangesAsync();
+        return IslemSonucu.Tamam;
+    }
+
+    // ---- Randevu değiştirme (hekim, gün, saat) ----
+    // Üye: yalnızca kendi randevusu, iptaldeki gibi en geç 24 saat önce. Değişen randevu yeniden "Bekliyor" olur; hekim tekrar onaylar.
+    // Admin (sahipId: null): her randevu, saati gelmeden önce. Durum korunur, çünkü onaylayan zaten admin.
+    // Hizmet değişmez: başka bir hizmet isteyen üye bu randevuyu iptal edip yenisini alır (ücret ve süre değişeceği için).
+    public static bool UyeDegistirebilir(Randevu r) => IptalEdilebilir(r);
+
+    public static bool AdminDegistirebilir(Randevu r) =>
+        r.Durum is RandevuDurumu.Bekliyor or RandevuDurumu.Onaylandi && r.BaslangicZamani > Simdi;
+
+    // Değiştirme formu için randevu: üye yalnızca kendisininkini bulabilir (başkasınınki null döner -> 404).
+    public Task<Randevu?> DegistirilecekRandevuAsync(int randevuId, string? sahipId) =>
+        db.Randevular
+            .Include(r => r.EvcilHayvan).ThenInclude(e => e!.Sahip)
+            .Include(r => r.Veteriner)
+            .Include(r => r.Hizmet)
+            .FirstOrDefaultAsync(r => r.Id == randevuId && (sahipId == null || r.EvcilHayvan!.SahipId == sahipId));
+
+    public async Task<IslemSonucu> DegistirAsync(int randevuId, string? sahipId, int veterinerId, DateTime baslangic)
+    {
+        // Oluşturmadaki gibi Serializable: aynı anda iki kişi aynı boş saati alamaz.
+        await using var islem = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable);
+        try
+        {
+            var r = await db.Randevular.Include(x => x.EvcilHayvan)
+                .FirstOrDefaultAsync(x => x.Id == randevuId && (sahipId == null || x.EvcilHayvan!.SahipId == sahipId));
+            if (r is null)
+                return IslemSonucu.Bulunamadi("Randevu bulunamadı.");
+
+            var uye = sahipId is not null;
+            if (uye && !UyeDegistirebilir(r))
+                return IslemSonucu.Cakisma($"Bu randevu değiştirilemez: yalnızca bekleyen veya onaylanmış randevular, en geç {IptalSinirSaat} saat önce değiştirilebilir.");
+            if (!uye && !AdminDegistirebilir(r))
+                return IslemSonucu.Cakisma("Yalnızca saati gelmemiş, bekleyen veya onaylanmış randevular değiştirilebilir.");
+            if (r.VeterinerId == veterinerId && r.BaslangicZamani == baslangic)
+                return IslemSonucu.Gecersiz("Hekim ve saat aynı; değiştirilecek bir şey yok.");
+
+            // Yeni saat, oluştururken kullanılan aynı "uygun saatler" kontrolünden geçer (randevunun eski saati hariç).
+            var uygun = await UygunSaatlerAsync(veterinerId, r.HizmetId, DateOnly.FromDateTime(baslangic), haricRandevuId: r.Id);
+            if (!uygun.Contains(TimeOnly.FromDateTime(baslangic)))
+                return IslemSonucu.Cakisma("Seçilen saat uygun değil. Lütfen listeden boş bir saat seçin.");
+
+            // Süre randevuya kaydedilmiş olandır; hizmetin süresi sonradan değişse de randevununki korunur.
+            var bitis = baslangic.AddMinutes(r.SureDakika);
+            if (await SaatiDoluRandevular(r.Id).AnyAsync(x => x.EvcilHayvanId == r.EvcilHayvanId && x.BaslangicZamani < bitis && baslangic < x.BitisZamani))
+                return IslemSonucu.Cakisma($"{r.EvcilHayvan!.Ad} için bu saatlerde başka bir randevu var.");
+
+            r.VeterinerId = veterinerId;
+            r.BaslangicZamani = baslangic;
+            r.BitisZamani = bitis;
+            if (uye)
+                r.Durum = RandevuDurumu.Bekliyor;   // hekim yeni saati tekrar onaylamalı
+            await db.SaveChangesAsync();
+            await islem.CommitAsync();
+            return IslemSonucu.Tamam;
+        }
+        catch (Exception ex) when (SerilestirmeHatasi(ex))
+        {
+            db.ChangeTracker.Clear();
+            return IslemSonucu.Cakisma("Bu saat az önce başka bir randevuyla doldu. Lütfen başka bir saat seçin.");
+        }
+    }
+
+    // ---- Silme (yalnızca admin) ----
+    // Tamamlanan randevu muayene kaydıdır (hayvanın tıbbi geçmişi); silinmez. Diğerleri kalıcı olarak silinebilir.
+    public static bool Silinebilir(Randevu r) => r.Durum != RandevuDurumu.Tamamlandi && r.MuayeneNotu is null;
+
+    public async Task<IslemSonucu> SilAsync(int randevuId)
+    {
+        var r = await db.Randevular.FindAsync(randevuId);
+        if (r is null)
+            return IslemSonucu.Bulunamadi("Randevu bulunamadı.");
+        if (!Silinebilir(r))
+            return IslemSonucu.Cakisma("Tamamlanmış randevu silinemez: muayene kaydı hayvanın tıbbi geçmişinin parçasıdır.");
+
+        db.Randevular.Remove(r);
         await db.SaveChangesAsync();
         return IslemSonucu.Tamam;
     }

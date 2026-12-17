@@ -39,6 +39,8 @@ $(function () {
 
     function saatleriYukle() {
         var veri = { veterinerId: $hekim.val(), hizmetId: $hizmet.val(), gun: $gun.val() };
+        // Değiştirme sayfasında: randevunun kendi eski saati dolu sayılmasın.
+        if ($form.data('haric-id')) veri.haricRandevuId = $form.data('haric-id');
         if (!veri.veterinerId || !veri.hizmetId || !veri.gun) {
             bilgi('Hizmet, hekim ve gün seçince boş saatler burada görünür.');
             return;

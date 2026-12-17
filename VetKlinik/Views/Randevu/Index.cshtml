@@ -51,10 +51,13 @@ else
                             }
                             @if (RandevuServisi.IptalEdilebilir(r))
                             {
-                                @* data-onay: site.js göndermeden önce onay sorar *@
-                                <form asp-action="Iptal" asp-route-id="@r.Id" method="post" class="mt-2" data-onay="@r.EvcilHayvan.Ad için @r.BaslangicZamani.ToString("d MMMM HH:mm", Bicim.Turkce) randevusunu iptal etmek istiyor musunuz?">
-                                    <button type="submit" class="btn btn-link p-0 small fw-bold text-danger">Randevuyu iptal et</button>
-                                </form>
+                                <div class="d-flex flex-wrap gap-3 mt-2">
+                                    <a asp-action="Degistir" asp-route-id="@r.Id" class="small fw-bold">Saati değiştir</a>
+                                    @* data-onay: site.js göndermeden önce onay sorar *@
+                                    <form asp-action="Iptal" asp-route-id="@r.Id" method="post" data-onay="@r.EvcilHayvan.Ad için @r.BaslangicZamani.ToString("d MMMM HH:mm", Bicim.Turkce) randevusunu iptal etmek istiyor musunuz?">
+                                        <button type="submit" class="btn btn-link p-0 small fw-bold text-danger">Randevuyu iptal et</button>
+                                    </form>
+                                </div>
                             }
                         </div>
                     </div>

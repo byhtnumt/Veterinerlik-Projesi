@@ -1,0 +1,55 @@
+@model RandevuDegistirViewModel
+@* Üyenin ve adminin "randevuyu değiştir" sayfalarında ortak form.
+   Boş saatler randevu.js ile yüklenir; data-haric-id sayesinde randevunun kendi eski saati "dolu" sayılmaz.
+   Hizmet değişmediği için gizli alandadır; randevu.js hekimleri bu hizmete göre getirir. *@
+@{
+    var r = Model.Randevu;
+    var bugun = Bicim.Bugun;
+}
+<div class="panel-kart mb-4">
+    <div class="small text-secondary">Şu anki randevu</div>
+    <div class="fw-bold">@r.EvcilHayvan!.Ad · @r.Hizmet!.Ad · @r.SureDakika dk · @Bicim.TL(r.Ucret)</div>
+    <div>@r.BaslangicZamani.ToString("d MMMM yyyy dddd, HH:mm", Bicim.Turkce)–@r.BitisZamani.ToString("HH:mm") · @r.Veteriner!.TamAd</div>
+    <div class="mt-1"><partial name="_RandevuDurumu" model="r.Durum" /></div>
+</div>
+
+<form class="panel-kart" id="randevuForm" asp-action="Degistir" asp-route-id="@r.Id" method="post" novalidate
+      data-hekim-url="@Url.Action("Hekimler")" data-saat-url="@Url.Action("Saatler")" data-haric-id="@r.Id"
+      data-secili-hekim="@Model.VeterinerId" data-secili-saat="@(Model.Saat is TimeOnly s ? Bicim.Saat(s) : "")">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+    <input type="hidden" id="HizmetId" value="@r.HizmetId" />
+    @if (ViewData["Donus"] is string donus)
+    {
+        <input type="hidden" name="donus" value="@donus" />
+    }
+
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label asp-for="VeterinerId" class="form-label"></label>
+            <select asp-for="VeterinerId" class="form-select">
+                <option value="">Yükleniyor…</option>
+            </select>
+            <div class="form-text" id="hekimUzmanlik"></div>
+            <span asp-validation-for="VeterinerId" class="text-danger small"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="Gun" class="form-label"></label>
+            <input asp-for="Gun" class="form-control" type="date" asp-format="{0:yyyy-MM-dd}"
+                   min="@bugun.ToString("yyyy-MM-dd")" max="@bugun.AddDays(RandevuServisi.EnFazlaGunSonra).ToString("yyyy-MM-dd")" />
+            <span asp-validation-for="Gun" class="text-danger small"></span>
+        </div>
+    </div>
+
+    <fieldset class="mt-4">
+        <legend>Boş saatler</legend>
+        <div id="saatler" class="saat-listesi" aria-live="polite">
+            <p class="text-secondary mb-0">Hekim ve gün seçince boş saatler burada görünür.</p>
+        </div>
+        <span asp-validation-for="Saat" class="text-danger small" id="saatHata"></span>
+    </fieldset>
+
+    <div class="d-flex flex-wrap align-items-center gap-3 mt-4">
+        <button type="submit" class="btn btn-turuncu">Değişikliği kaydet</button>
+        <a class="btn btn-beyaz" href="@ViewData["GeriUrl"]">Vazgeç</a>
+    </div>
+</form>

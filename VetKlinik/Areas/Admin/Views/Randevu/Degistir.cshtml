@@ -1,0 +1,16 @@
+@model RandevuDegistirViewModel
+@{
+    ViewData["Title"] = "Randevuyu değiştir";
+}
+<div class="panel-baslik">
+    <h1>Randevuyu değiştir</h1>
+</div>
+<p class="text-secondary">
+    @Model.Randevu.EvcilHayvan!.Sahip?.TamAd adına alınmış randevu. Hekimi, günü ya da saati değiştirebilirsiniz; randevunun durumu korunur.
+</p>
+<partial name="_RandevuDegistirFormu" model="Model" />
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/randevu.js" asp-append-version="true"></script>
+}
