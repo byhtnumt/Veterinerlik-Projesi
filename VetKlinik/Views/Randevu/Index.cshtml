@@ -4,6 +4,7 @@
     var simdi = RandevuServisi.Simdi;
     var yaklasan = Model.Where(r => r.BaslangicZamani >= simdi).OrderBy(r => r.BaslangicZamani).ToList();
     var gecmis = Model.Where(r => r.BaslangicZamani < simdi).ToList();
+    var yakinda = yaklasan.Where(RandevuServisi.YaklasanMi).ToList();   // 24 saat içindeki onaylı randevular
 }
 <div class="panel-baslik">
     <h1>Randevularım</h1>
@@ -20,6 +21,19 @@
 }
 else
 {
+    if (yakinda.Count > 0)
+    {
+        <div class="yaklasan-uyari" role="status">
+            <b>Yaklaşan randevunuz var</b>
+            @foreach (var r in yakinda)
+            {
+                @* 24 saatten az kaldığı için randevu ya bugün ya yarındır. *@
+                var gunAdi = DateOnly.FromDateTime(r.BaslangicZamani) == Bicim.Bugun ? "Bugün" : "Yarın";
+                <div>@gunAdi @r.BaslangicZamani.ToString("HH:mm") · @r.EvcilHayvan!.Ad · @r.Hizmet!.Ad · @r.Veteriner!.TamAd</div>
+            }
+            <div class="small mt-1">Randevuya 24 saatten az kaldığı için iptal ve saat değişikliği yapılamaz. Gelemeyecekseniz lütfen kliniği arayın.</div>
+        </div>
+    }
     foreach (var (baslik, liste) in new[] { ("Yaklaşan", yaklasan), ("Geçmiş", gecmis) })
     {
         if (liste.Count == 0) continue;
@@ -28,7 +42,7 @@ else
             @foreach (var r in liste)
             {
                 <div class="col-md-6">
-                    <div class="randevu-satir">
+                    <div class="randevu-satir @(RandevuServisi.YaklasanMi(r) ? "yaklasiyor" : "")">
                         <div class="randevu-tarih">
                             <b>@r.BaslangicZamani.ToString("dd", Bicim.Turkce)</b>
                             <span>@r.BaslangicZamani.ToString("MMM", Bicim.Turkce)</span>
@@ -36,7 +50,13 @@ else
                         <div class="flex-grow-1">
                             <div class="d-flex justify-content-between gap-2">
                                 <b>@r.EvcilHayvan!.Ad · @r.Hizmet!.Ad</b>
-                                <partial name="_RandevuDurumu" model="r.Durum" />
+                                <div class="d-flex flex-wrap justify-content-end gap-1">
+                                    @if (RandevuServisi.YaklasanMi(r))
+                                    {
+                                        <span class="etiket etiket-yakinda">Yaklaşıyor</span>
+                                    }
+                                    <partial name="_RandevuDurumu" model="r.Durum" />
+                                </div>
                             </div>
                             <div class="small text-secondary">
                                 @r.BaslangicZamani.ToString("dddd HH:mm", Bicim.Turkce)–@r.BitisZamani.ToString("HH:mm") · @r.Veteriner!.TamAd · @Bicim.TL(r.Ucret)

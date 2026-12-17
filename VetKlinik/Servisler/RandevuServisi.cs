@@ -150,6 +150,13 @@ public class RandevuServisi(ApplicationDbContext db)
         r.Durum is RandevuDurumu.Bekliyor or RandevuDurumu.Onaylandi
         && r.BaslangicZamani - Simdi >= TimeSpan.FromHours(IptalSinirSaat);
 
+    // "Yaklaşıyor" uyarısı: onaylı, henüz başlamamış ve başlamasına 24 saatten az kalmış randevu.
+    // Sınır iptal sınırıyla aynı: uyarı çıktığı anda üye bu randevuyu artık iptal edemez ve değiştiremez.
+    public static bool YaklasanMi(Randevu r) =>
+        r.Durum == RandevuDurumu.Onaylandi
+        && r.BaslangicZamani > Simdi
+        && r.BaslangicZamani - Simdi < TimeSpan.FromHours(IptalSinirSaat);
+
     public async Task<IslemSonucu> IptalEtAsync(string sahipId, int randevuId)
     {
         var randevu = await db.Randevular.FirstOrDefaultAsync(r => r.Id == randevuId && r.EvcilHayvan!.SahipId == sahipId);

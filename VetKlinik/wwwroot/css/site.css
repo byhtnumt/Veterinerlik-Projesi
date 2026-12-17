@@ -274,6 +274,10 @@ h1, h2, h3, .baslik { font-family: "Baloo 2", "Nunito", sans-serif; font-weight:
 .randevu-tarih b { font-family: "Baloo 2", sans-serif; font-size: 1.6rem; color: var(--vp-turuncu); }
 .randevu-tarih span { font-size: .8rem; font-weight: 800; color: var(--vp-turkuaz-koyu); text-transform: uppercase; }
 .etiket-onay { background: var(--vp-turkuaz); color: #fff; }
+/* Randevularım: 24 saat içindeki onaylı randevu (RandevuServisi.YaklasanMi) */
+.randevu-satir.yaklasiyor { box-shadow: 0 0 0 3px var(--vp-turuncu), 0 12px 30px rgba(23, 50, 56, .08); }
+.etiket-yakinda { background: var(--vp-turuncu); color: #fff; }
+.yaklasan-uyari { background: #fff1e6; border-left: 6px solid var(--vp-turuncu); border-radius: 16px; padding: 1rem 1.2rem; margin-bottom: 1rem; }
 .muayene-notu { margin-top: .5rem; background: var(--vp-krem); border-radius: 12px; padding: .5rem .8rem; font-size: .9rem; }
 
 /* ---------- Hekim paneli ---------- */
