@@ -134,7 +134,7 @@ Her aşı kaydının sonraki doz tarihine göre bir durumu vardır:
 | Arayüz | Bootstrap 5, jQuery, jQuery Validation, Razor görünümleri |
 | API belgesi | Swashbuckle (Swagger UI) |
 | Yapay zekâ entegrasyonu | `ModelContextProtocol.AspNetCore` 2.4.1 (Streamable HTTP) |
-| Birim testleri | xUnit (`VetKlinik.Tests` projesi) |
+| Birim testleri | xUnit, EF Core InMemory (`VetKlinik.Tests` projesi) |
 
 ---
 
@@ -532,7 +532,7 @@ dotnet run --project VetKlinik
 
 ### Birim testleri
 
-`VetKlinik.Tests` projesi (xUnit) `RandevuServisi`'ndeki randevu kurallarını sınar. Bu testler veritabanı gerektirmez.
+`VetKlinik.Tests` projesi (xUnit) `RandevuServisi`'ndeki randevu kurallarını sınar. Testler PostgreSQL gerektirmez: boş saat testleri EF Core'un bellek içi (InMemory) veritabanıyla, sitenin kullandığı servis koduyla çalışır.
 
 ```bash
 dotnet test VetKlinik.Tests
@@ -546,6 +546,8 @@ dotnet test VetKlinik.Tests
 | `Silinebilir` | Muayene notlu (tamamlanmış) randevu silinemez |
 | `Tamamlanabilir` | Yalnızca onaylı ve saati gelmiş randevu |
 | `YaklasanMi` | 24 saat içindeki onaylı randevu; iptal edilebilir randevuyla hiçbir zaman aynı anda doğru olmaz |
+| `UygunSaatlerAsync` (boş saatler) | Hekim saati ile klinik saatinin kesişimi; 15 dakikalık adım; hizmet süresi mesai bitimini aşmaz; hekimin çalışmadığı gün ve vermediği hizmet → boş; dolu ve çakışan saatler çıkarılır; bekleyen/onaylı randevu saati tutar, reddedilen/iptal edilen boşaltır; başka hekimin randevusu etkilemez; değiştirilen randevu kendi saatini boşaltır; yalnızca bugün ile 30 gün sonrası arası; bugünün geçmiş saatleri verilmez |
+| `UygunSaatleriSorgulaAsync` (API/MCP) | Olmayan hekim → `Bulunamadi` (404); aralık dışı gün → `Gecersiz` (400); geçerli istek → süre ve saatler (200) |
 
 ### İlk giriş
 
