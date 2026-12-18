@@ -141,7 +141,7 @@ Her aşı kaydının sonraki doz tarihine göre bir durumu vardır:
 | Katman | Teknoloji |
 |---|---|
 | Uygulama | ASP.NET Core MVC, **.NET 10** |
-| Veritabanı | **PostgreSQL 18**, Entity Framework Core 10 (Code First, migration) |
+| Veritabanı | **PostgreSQL 18**, Entity Framework Core 10 (Code First, migration), Npgsql sağlayıcısı |
 | Kimlik | ASP.NET Core Identity (3 rol), çerezle oturum; API ve MCP için **JWT Bearer** |
 | Arayüz | Bootstrap 5, jQuery, jQuery Validation, Razor görünümleri |
 | API belgesi | Swashbuckle (Swagger UI) |
@@ -157,16 +157,19 @@ VetKlinik/
 ├── Models/            Entity sınıfları (EvcilHayvan, Randevu, Veteriner, …) ve enum'lar
 ├── Data/              ApplicationDbContext, başlangıç verisi (roller + admin), Migrations/
 ├── Servisler/         İŞ KURALLARI: RandevuServisi, EvcilHayvanServisi, AsiServisi,
-│                      VeterinerServisi, FotografServisi, TokenServisi, IslemSonucu
-├── Controllers/       MVC controller'ları (Hesap, EvcilHayvan, Randevu, Hasta, Hekim)
+│                      VeterinerServisi, RaporServisi, FotografServisi, TokenServisi, IslemSonucu
+├── Controllers/       MVC controller'ları (Home, Hesap, EvcilHayvan, Randevu, Hasta, Hekim)
 │   └── Api/           REST API controller'ları
 ├── Areas/Admin/       Yönetim paneli (ayrı layout, [Authorize(Roles = "Admin")])
 ├── Mcp/               MCP araçları (UtaVetAraclari.cs)
 ├── Dtos/              API'nin aldığı ve döndürdüğü veri biçimleri
 ├── ViewModels/        Formlara özel modeller
+├── ViewComponents/    Alt bilgideki klinik bilgisi (KlinikBilgisiViewComponent)
 ├── Views/             Razor görünümleri
 ├── Yardimcilar/       Türkçe tarih, para ve saat biçimlendirme
 └── wwwroot/           CSS, JS, görseller; uploads/ (yüklenen fotoğraflar, depoya girmez)
+
+VetKlinik.Tests/       xUnit birim testleri (randevu kuralları ve boş saatler)
 ```
 
 **Tek servis, üç arayüz.** Bir randevu sitedeki formdan, REST API'den ya da bir yapay zekâ asistanından (MCP) gelebilir. Üçü de aynı `RandevuServisi.OlusturAsync` metodunu çağırır. Kurallar bir kez yazılır ve bir kez test edilir.
@@ -183,7 +186,7 @@ Servisler sonucu `IslemSonucu` türünde döndürür: `Tamam`, `Bulunamadi`, `Ge
 
 ## Veritabanı
 
-Veritabanı Code First yöntemiyle oluşturulur. Migration'lar `Data/Migrations` altındadır: `IdentityTablolari`, `ModellerEklendi`, `KullaniciAdSoyad`, `RandevuRetNedeni`. Uygulama açılırken bekleyen migration'lar otomatik uygulanır; roller ve admin hesabı oluşturulur. Klinik, hizmetler ve uzmanlık alanları başlangıç verisi olarak (`HasData`) eklenir.
+Veritabanı Code First yöntemiyle oluşturulur. Migration'lar `Data/Migrations` altındadır: `IdentityTablolari`, `ModellerEklendi`, `KullaniciAdSoyad`, `RandevuRetNedeni`, `KlinikAdiUtaVet`, `KlinikTelefon`. Uygulama açılırken bekleyen migration'lar otomatik uygulanır; roller ve admin hesabı oluşturulur. Klinik, hizmetler ve uzmanlık alanları başlangıç verisi olarak (`HasData`) eklenir.
 
 ```mermaid
 erDiagram
@@ -549,6 +552,8 @@ dotnet run --project VetKlinik
 ```bash
 dotnet test VetKlinik.Tests
 ```
+
+Toplam **49 test** vardır ve hepsi geçer.
 
 | Kural | Sınanan durumlar |
 |---|---|
