@@ -43,7 +43,7 @@ Aynı iş kuralları bir **REST API** ve yapay zekâ asistanlarının kullanabil
 |---|---|
 | ![Hayvan detayı](docs/ekranlar/03-hayvan-detay.jpg) | ![Randevularım](docs/ekranlar/04-randevularim.jpg) |
 
-| Hekim paneli: günlük ajanda ve muayene notu | Yönetim paneli |
+| Hekim paneli: günlük ajanda, muayene notu, haftalık çalışma saatleri | Yönetim paneli |
 |---|---|
 | ![Hekim paneli](docs/ekranlar/05-hekim-paneli.jpg) | ![Yönetim paneli](docs/ekranlar/06-admin-panel.jpg) |
 
@@ -54,6 +54,18 @@ Aynı iş kuralları bir **REST API** ve yapay zekâ asistanlarının kullanabil
 | REST API belgesi (Swagger) | Mobil görünüm |
 |---|---|
 | ![Swagger](docs/ekranlar/09-swagger.jpg) | <img src="docs/ekranlar/10-mobil-randevularim.jpg" alt="Mobil" width="300"> |
+
+| Üye: randevu değiştirme (hekim, gün, saat) | Üye: profil ve şifre değiştirme |
+|---|---|
+| ![Randevu değiştir](docs/ekranlar/14-randevu-degistir.jpg) | ![Profil](docs/ekranlar/13-profil.jpg) |
+
+| Yönetim: ciro raporu (hizmete göre) | Yönetim: klinik ayarları |
+|---|---|
+| ![Ciro raporu](docs/ekranlar/16-admin-ciro-raporu.jpg) | ![Klinik ayarları](docs/ekranlar/15-admin-klinik-ayarlari.jpg) |
+
+| Yönetim: aramalı üye listesi | |
+|---|---|
+| ![Üyeler](docs/ekranlar/17-admin-uyeler.jpg) | |
 
 ---
 
